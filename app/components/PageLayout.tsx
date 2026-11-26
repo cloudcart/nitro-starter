@@ -1,6 +1,6 @@
 import {Suspense, useRef, useState} from 'react';
 import {Await} from 'react-router';
-import {type SubscribeFormData, useTranslation} from '@cloudcart/nitrogen';
+import {type GoogleProfile, type SubscribeFormData, useTranslation} from '@cloudcart/nitrogen';
 import type {CartApiQueryFragment, FooterQuery, HeaderQuery} from 'storefrontapi.generated';
 import {AnnouncementBar} from '~/components/AnnouncementBar';
 import {Aside, useAside} from '~/components/Aside';
@@ -17,6 +17,8 @@ interface PageLayoutProps {
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
   isLoggedIn: Streamed<boolean>;
+  /** The Google account the customer signed in with (`customerAccount.getGoogleProfile()`), for the header. */
+  googleProfile?: GoogleProfile | null;
   publicStoreDomain: string;
   hasCookieConsent: boolean;
   subscribeForms: Promise<SubscribeFormData[] | null> | SubscribeFormData[] | null;
@@ -29,6 +31,7 @@ export function PageLayout({
   footer,
   header,
   isLoggedIn,
+  googleProfile,
   publicStoreDomain,
   hasCookieConsent,
   subscribeForms,
@@ -41,7 +44,15 @@ export function PageLayout({
       <SearchModal />
       <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
       {header && <AnnouncementBar shopName={header.shop.name} />}
-      {header && <Header header={header} cart={cart} isLoggedIn={isLoggedIn} publicStoreDomain={publicStoreDomain} />}
+      {header && (
+        <Header
+          header={header}
+          cart={cart}
+          isLoggedIn={isLoggedIn}
+          googleProfile={googleProfile ?? null}
+          publicStoreDomain={publicStoreDomain}
+        />
+      )}
       <main id="main" tabIndex={-1} className="min-h-main outline-none">
         <PageTransition>{children}</PageTransition>
       </main>

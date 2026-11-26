@@ -125,6 +125,9 @@ export async function loader(args: Route.LoaderArgs) {
     ...criticalData,
     // A page cached for every visitor (`server.ts`): the visitor's own parts come from `/visitor` in the browser.
     visitorFromBrowser: isSharedPage(args.request),
+    // The Google account's picture and first name for the header, kept in the session at sign-in: no call (T-714).
+    // A signed-in customer's pages are never shared, so it is theirs alone.
+    googleProfile: args.context.customerAccount.getGoogleProfile(),
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     // The analytics' shop — its id, language and currency — from the header's answer: nothing asked again (B-453).
     shop: shopAnalyticsFrom(criticalData.header),

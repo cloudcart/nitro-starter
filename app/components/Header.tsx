@@ -3,6 +3,7 @@ import {Await, Link, useAsyncValue} from 'react-router';
 import {
   analyticsPageUrl,
   type CartViewPayload,
+  type GoogleProfile,
   type Translate,
   useAnalytics,
   useOptimisticCart,
@@ -25,6 +26,8 @@ interface HeaderProps {
   header: HeaderQuery;
   cart: Streamed<CartApiQueryFragment | null>;
   isLoggedIn: Streamed<boolean>;
+  /** The Google account the customer signed in with: its picture and first name stand for the account icon (T-714). */
+  googleProfile: GoogleProfile | null;
   publicStoreDomain: string;
 }
 
@@ -36,7 +39,7 @@ type Viewport = 'desktop' | 'mobile';
  * away while the visitor scrolls down and comes back when they scroll up (`useHeaderHiding`), leaving the top to a
  * listing's filters and sort.
  */
-export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProps) {
+export function Header({header, isLoggedIn, googleProfile, cart, publicStoreDomain}: HeaderProps) {
   const {shop, menu} = header;
   const logo = shop.brand.logo?.image;
   const headerRef = useRef<HTMLElement>(null);
@@ -63,7 +66,7 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProp
           primaryDomainUrl={shop.primaryDomain.url}
           publicStoreDomain={publicStoreDomain}
         />
-        <HeaderActions isLoggedIn={isLoggedIn} cart={cart} />
+        <HeaderActions isLoggedIn={isLoggedIn} cart={cart} googleProfile={googleProfile} />
       </div>
     </header>
   );
@@ -91,15 +94,46 @@ export function HeaderMenu({
 }
 
 const ICON_LINK = 'relative grid size-11 place-items-center rounded-button hover:no-underline';
+const PROFILE_LINK = 'flex h-11 min-w-11 items-center justify-center gap-2 rounded-button px-2 hover:no-underline';
 
-function HeaderActions({isLoggedIn, cart}: Pick<HeaderProps, 'isLoggedIn' | 'cart'>) {
+/**
+ * A customer signed in with Google: the account's picture, in the icon's place, and its first name beside it from
+ * `md` up (a phone's header has no room for it). The picture is Google's: loaded with no referrer, and when there is
+ * none, the icon.
+ */
+function GoogleProfileBadge({profile}: {profile: GoogleProfile}) {
+  return (
+    <>
+      {profile.picture ? (
+        // The link's own label names the account; the picture adds nothing for a screen reader.
+        <img
+          src={profile.picture}
+          alt=""
+          width={24}
+          height={24}
+          referrerPolicy="no-referrer"
+          className="size-6 rounded-full object-cover"
+        />
+      ) : (
+        <AccountIcon />
+      )}
+      {profile.firstName && (
+        <span className="hidden max-w-32 truncate text-small font-medium md:inline" aria-hidden="true">
+          {profile.firstName}
+        </span>
+      )}
+    </>
+  );
+}
+
+function HeaderActions({isLoggedIn, cart, googleProfile}: Pick<HeaderProps, 'isLoggedIn' | 'cart' | 'googleProfile'>) {
   const {t} = useTranslation();
 
   return (
     <div className="ml-auto flex items-center">
       <SearchToggle />
-      <KeptNavLink to="/account" className={ICON_LINK}>
-        <AccountIcon />
+      <KeptNavLink to="/account" className={googleProfile ? PROFILE_LINK : ICON_LINK}>
+        {googleProfile ? <GoogleProfileBadge profile={googleProfile} /> : <AccountIcon />}
         <span className="sr-only">
           <Suspense fallback={t('header.signIn')}>
             <Await resolve={isLoggedIn} errorElement={t('header.signIn')}>
