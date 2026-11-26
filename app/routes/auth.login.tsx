@@ -7,6 +7,7 @@ import {Button} from '~/components/ui/Button';
 import {useSubmission} from '~/lib/action';
 import {RouteErrorBoundary} from '~/components/RouteError';
 import {registerPath, signInPath} from '~/lib/urls';
+import {GoogleSignIn} from '~/components/GoogleSignIn';
 
 /** An action's error shows inside the store's layout, translated (B-201). */
 export const ErrorBoundary = RouteErrorBoundary;
@@ -77,6 +78,7 @@ export default function Login() {
           <Button type="submit" loading={busy} fullWidth>
             {t('auth.sendCode')}
           </Button>
+          <GoogleSignIn text="signin_with" />
           <p className="text-small text-muted">
             {t('auth.newHere')}{' '}
             <Link to={registerPath(back)} className="font-medium inline-link">

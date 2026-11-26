@@ -56,6 +56,7 @@ import {PRIVACY_BANNER_CLASSES} from '~/lib/privacy-banner';
 import {SUBSCRIBE_POPUP_CLASSES, subscribeFormLabels} from '~/lib/subscribe-forms';
 import {getTranslations} from '~/lib/translations.server';
 import {isCartOrWishlistForm} from '~/lib/cart';
+import {GOOGLE_ONE_TAP_ENABLED} from '~/lib/features';
 import {KEPT_PAGES} from '~/lib/kept-pages';
 import {pagePath} from '~/lib/urls';
 import appStyles from '~/styles/app.css?url';
@@ -341,7 +342,7 @@ function CustomerSignals({signedIn}: {signedIn: boolean}) {
 
 /**
  * Google's own sign-in prompt (T-710) for a visitor who is not signed in, on a store that signs customers in with
- * Google — not on a page that carries a private link (its route's `handle.analytics.private`) and not on the sign-in
+ * Google, while the storefront turns it on (`GOOGLE_ONE_TAP_ENABLED`) — not on a page that carries a private link (its route's `handle.analytics.private`) and not on the sign-in
  * and registration pages, which have their own steps.
  */
 function GoogleSignInPrompt({
@@ -356,7 +357,7 @@ function GoogleSignInPrompt({
   const hidden =
     pathname.startsWith('/auth/') ||
     matches.some((match) => (match.handle as AnalyticsRouteHandle | undefined)?.analytics?.private === true);
-  if (!settings || hidden) return null;
+  if (!GOOGLE_ONE_TAP_ENABLED || !settings || hidden) return null;
 
   return (
     <Suspense fallback={null}>

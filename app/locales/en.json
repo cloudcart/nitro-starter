@@ -668,6 +668,7 @@
     "signIn": "Sign in",
     "signInIntro": "Enter your e-mail and we will send you a code to sign in.",
     "sendCode": "Send me a code",
+    "or": "or",
     "newHere": "New here?",
     "createAccount": "Create an account",
     "codeSent": "If {email} has an account, a sign-in code is on its way. Enter it below.",

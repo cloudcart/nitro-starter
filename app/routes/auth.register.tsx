@@ -15,6 +15,7 @@ import {CUSTOMER_USER_ERROR_FRAGMENT, POLICY_FRAGMENT} from '~/lib/fragments';
 import {RouteErrorBoundary} from '~/components/RouteError';
 import {API_ERROR, formFields, payloadOf, useSubmission} from '~/lib/action';
 import {signInPath} from '~/lib/urls';
+import {GoogleSignIn} from '~/components/GoogleSignIn';
 
 /** An action's error shows inside the store's layout, translated (B-201). */
 export const ErrorBoundary = RouteErrorBoundary;
@@ -154,6 +155,8 @@ export default function Register() {
         <Button type="submit" loading={registering} fullWidth>
           {t('auth.register')}
         </Button>
+        {/* Google's registration is already this one: no second way in. */}
+        {!google && <GoogleSignIn text="signup_with" />}
         <p className="text-small text-muted">
           {t('auth.haveAccount')}{' '}
           <Link to={signInPath(back)} className="font-medium inline-link">
