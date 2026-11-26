@@ -766,5 +766,12 @@
     "status": "Now",
     "history": "On its way",
     "none": "The courier has not reported the parcel's way yet. Look again later."
+  },
+  "reviewInvitation": {
+    "title": "Review what you bought",
+    "intro": "Tell others what you think of the products you ordered.",
+    "order": "Order {number}",
+    "empty": "There is nothing left to review. Thank you!",
+    "more": "More products"
   }
 }

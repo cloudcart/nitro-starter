@@ -1,4 +1,4 @@
-import {Fragment, Suspense, useEffect, useRef, useState} from 'react';
+import {Suspense, useEffect, useRef, useState} from 'react';
 import {Await, Link, useFetcher, useLocation, useSearchParams} from 'react-router';
 import {Pagination, useAnalytics, useTranslation} from '@cloudcart/nitrogen';
 import type {
@@ -6,7 +6,7 @@ import type {
   ProductReviewsQuery,
   ReviewsSectionDisplayFragment,
 } from 'storefrontapi.generated';
-import {Field, FormStatus, TextArea} from './FormFields';
+import {FormStatus, TextArea} from './FormFields';
 import type {ProductFormResult} from './ProductRequestForms';
 import {PRODUCT_REVIEW_DISPLAY_FRAGMENT, showsRating} from './ReviewDisplay';
 
@@ -23,11 +23,11 @@ export const REVIEWS_SECTION_DISPLAY_FRAGMENT = `#graphql
   ${PRODUCT_REVIEW_DISPLAY_FRAGMENT}
 ` as const;
 import {StarRating} from './StarRating';
+import {ReviewFields} from './ReviewFields';
 import {DateText} from './DateText';
 import {Button, buttonClass} from '~/components/ui/Button';
 import {Dialog} from '~/components/Dialog';
 import {ChevronDownIcon, ReviewsIcon, StarIcon} from '~/components/ui/icons';
-import {RequiredMark} from '~/components/ui/Field';
 import {EmptyState} from '~/components/ui/EmptyState';
 import {formatCount, formatPercent} from '~/lib/format';
 
@@ -478,50 +478,7 @@ function ReviewForm({productId, isLoggedIn}: {productId: string; isLoggedIn: boo
     <fetcher.Form method="post" className="mt-6 flex flex-col gap-4">
       <input type="hidden" name="intent" value="review" />
       <input type="hidden" name="productId" value={productId} />
-      <fieldset>
-        <legend className="text-small font-medium">
-          {t('reviews.rating')}
-          <RequiredMark />
-        </legend>
-        {/* Five down to one, laid out right to left: a checked star lights itself and every star after it in
-            the markup — the lower ones, shown to its left. */}
-        <div className="mt-2 flex w-fit flex-row-reverse justify-end gap-1 rounded-card has-focus-visible:ring-2 has-focus-visible:ring-accent">
-          {[5, 4, 3, 2, 1].map((value) => (
-            <Fragment key={value}>
-              <input
-                id={`review-rating-${value}`}
-                type="radio"
-                name="rating"
-                value={value}
-                required
-                className="peer sr-only"
-              />
-              <label
-                htmlFor={`review-rating-${value}`}
-                className="cursor-pointer text-border peer-checked:text-foreground hover:text-muted"
-              >
-                <StarIcon aria-hidden="true" className="size-7" />
-                <span className="sr-only">{t('reviews.stars', {count: value})}</span>
-              </label>
-            </Fragment>
-          ))}
-        </div>
-      </fieldset>
-      <Field label={t('reviews.reviewTitle')} name="title" required errors={result?.errors} />
-      <TextArea label={t('reviews.comment')} name="comment" required errors={result?.errors} />
-      {!isLoggedIn && (
-        <>
-          <Field label={t('form.name')} name="authorName" required errors={result?.errors} autoComplete="name" />
-          <Field
-            label={t('form.email')}
-            name="authorEmail"
-            type="email"
-            required
-            errors={result?.errors}
-            autoComplete="email"
-          />
-        </>
-      )}
+      <ReviewFields errors={result?.errors} askName={!isLoggedIn} askEmail={!isLoggedIn} />
       <FormStatus errors={result?.errors} fields={['title', 'comment', 'authorName', 'authorEmail']} />
       <Button type="submit" loading={fetcher.state !== 'idle'}>
         {t('reviews.send')}
