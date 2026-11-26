@@ -361,8 +361,10 @@ function GoogleSignInPrompt({
 
   return (
     <Suspense fallback={null}>
+      {/* Keyed by the path: each page asks Google again, as a page load does on the store's own storefront (T-713);
+          Google decides whether to show it after the visitor closed it. A change of the query alone does not. */}
       <Await resolve={isLoggedIn} errorElement={null}>
-        {(signedIn) => (signedIn ? null : <GoogleOneTap settings={settings} />)}
+        {(signedIn) => (signedIn ? null : <GoogleOneTap key={pathname} settings={settings} />)}
       </Await>
     </Suspense>
   );
