@@ -24,6 +24,12 @@ export const signInPath = (returnTo?: string | null) =>
 /** The registration page, keeping the sign-in's way back. */
 export const registerPath = (returnTo?: string | null) =>
   returnTo ? `/auth/register?${new URLSearchParams({redirect: returnTo})}` : '/auth/register';
+/** A gift card's page, by the key of the store's links (`GiftCard.hash`). */
+export const giftCardPath = (hash: string) => `/gift-card/${encodeURIComponent(hash)}`;
+/** A gift card's PDF, as the store's links name it. */
+export const giftCardPdfPath = (hash: string) => `/gift-card/pdf/${encodeURIComponent(hash)}`;
+/** A gift card redeemed into the signed-in customer's wallet by its link, as the recipient's e-mail and the QR open it. */
+export const giftCardRedeemPath = (hash: string) => `/gift-card/r/${encodeURIComponent(hash)}`;
 /** A customer's order in their account, from its global id. */
 export const orderPath = (id: string) => `/account/order-view/${parseGid(id).id}`;
 

@@ -447,7 +447,9 @@
       "policies": "Accepted policies",
       "privacyRequests": "Privacy requests",
       "yourData": "Your data",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "wallet": "Wallet",
+      "giftCards": "Gift cards"
     },
     "order": {
       "number": "Order #{number}",
@@ -611,6 +613,28 @@
       "cancel": "Cancel the subscription",
       "cancelReason": "Why are you cancelling? (optional)",
       "done": "Your subscription is updated."
+    },
+    "wallet": {
+      "balance": "Available to spend",
+      "expiring": "Expires within 30 days:",
+      "firstOn": "first on",
+      "activity": "Activity",
+      "showAll": "Show all",
+      "what": "Description",
+      "expires": "Expires",
+      "none": "Nothing has come in or gone out yet.",
+      "expiry": {
+        "EXPIRED": "Expired unused",
+        "EXPIRING": "Expires soon"
+      }
+    },
+    "giftCards": {
+      "recipient": "Recipient",
+      "actions": "Actions",
+      "view": "View",
+      "resend": "Send again",
+      "resent": "The gift card was sent to its recipient again.",
+      "none": "You have no gift cards yet."
     }
   },
   "seo": {
@@ -821,5 +845,30 @@
     "title": "Too many attempts",
     "text": "Please wait a minute and try again.",
     "home": "Go to the home page"
+  },
+  "giftCard": {
+    "title": "Gift card",
+    "code": "Code",
+    "validUntil": "Valid until",
+    "noExpiry": "Does not expire",
+    "for": "For {name}",
+    "scanToRedeem": "Scan with your phone to redeem it into your wallet",
+    "redeemNow": "Redeem into my wallet",
+    "pdf": "Open PDF",
+    "toStore": "Go to the store",
+    "status": {
+      "ACTIVE": "Active",
+      "REDEEMED": "Redeemed",
+      "DISABLED": "Disabled",
+      "EXPIRED": "Expired"
+    },
+    "redeem": {
+      "title": "Redeem a gift card",
+      "intro": "Enter the code from your gift card: its value goes into your wallet, to spend at checkout.",
+      "code": "Gift card code",
+      "submit": "Redeem",
+      "signIn": "Sign in to redeem a gift card",
+      "done": "The gift card is in your wallet."
+    }
   }
 }

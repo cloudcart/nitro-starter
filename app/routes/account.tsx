@@ -21,13 +21,15 @@ export async function loader({context}: Route.LoaderArgs) {
 
   // The privacy pages exist only while the store runs the GDPR app.
   const hasPrivacyPages = shop.gdprRequestTypes.length > 0;
+  // The gift cards, while the store runs the Gift Card app.
+  const hasGiftCards = Boolean(shop.giftCards);
 
-  return {customer, hasPrivacyPages};
+  return {customer, hasPrivacyPages, hasGiftCards};
 }
 
 export default function AccountLayout() {
   const {t} = useTranslation();
-  const {customer, hasPrivacyPages} = useLoaderData<typeof loader>();
+  const {customer, hasPrivacyPages, hasGiftCards} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-page px-gutter py-10 md:px-gutter-md">
@@ -35,7 +37,7 @@ export default function AccountLayout() {
         {customer.firstName ? t('account.welcome', {name: customer.firstName}) : t('account.title')}
       </h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[var(--container-account-nav)_minmax(0,1fr)] lg:gap-12">
-        <AccountSidebar hasPrivacyPages={hasPrivacyPages} />
+        <AccountSidebar hasPrivacyPages={hasPrivacyPages} hasGiftCards={hasGiftCards} />
         <div className="min-w-0">
           <Outlet context={{customer}} />
         </div>
@@ -55,6 +57,9 @@ const CUSTOMER_QUERY = `#graphql
     }
     shop {
       gdprRequestTypes
+      giftCards {
+        redeemOnPage
+      }
     }
   }
 ` as const;
