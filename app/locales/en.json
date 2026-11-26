@@ -574,6 +574,43 @@
     "privacyRequests": {
       "new": "New request",
       "none": "You have not sent any privacy requests."
+    },
+    "subscription": {
+      "title": "Subscription {reference}",
+      "back": "Back to your account",
+      "status": {
+        "ACTIVE": "Active",
+        "PAUSED": "Paused",
+        "PAST_DUE": "Payment due",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Ended"
+      },
+      "plan": "Plan",
+      "nextBilling": "Next charge",
+      "nextDelivery": "Next delivery",
+      "recurringTotal": "Each charge",
+      "startedWith": "Started with order {number}",
+      "lines": "Products",
+      "address": "Delivered to",
+      "payment": "Charged to",
+      "cardEnding": "{brand} ending {lastFour}",
+      "schedule": "Deliveries",
+      "cycle": {
+        "SCHEDULED": "Scheduled",
+        "SKIPPED": "Skipped",
+        "BILLED": "Charged",
+        "DELIVERED": "Delivered",
+        "FAILED": "Failed"
+      },
+      "actions": "Manage",
+      "skip": "Skip the next delivery",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reschedule": "Move the next delivery",
+      "rescheduleDate": "New date",
+      "cancel": "Cancel the subscription",
+      "cancelReason": "Why are you cancelling? (optional)",
+      "done": "Your subscription is updated."
     }
   },
   "seo": {

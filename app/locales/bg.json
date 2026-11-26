@@ -574,6 +574,43 @@
     "privacyRequests": {
       "new": "Нова заявка",
       "none": "Все още не сте изпращали заявки за лични данни."
+    },
+    "subscription": {
+      "title": "Абонамент {reference}",
+      "back": "Обратно към профила",
+      "status": {
+        "ACTIVE": "Активен",
+        "PAUSED": "На пауза",
+        "PAST_DUE": "Чака плащане",
+        "CANCELLED": "Прекратен",
+        "EXPIRED": "Приключил"
+      },
+      "plan": "План",
+      "nextBilling": "Следващо плащане",
+      "nextDelivery": "Следваща доставка",
+      "recurringTotal": "Всяко плащане",
+      "startedWith": "Започнал с поръчка {number}",
+      "lines": "Продукти",
+      "address": "Доставка до",
+      "payment": "Плаща се с",
+      "cardEnding": "{brand}, завършваща на {lastFour}",
+      "schedule": "Доставки",
+      "cycle": {
+        "SCHEDULED": "Предстои",
+        "SKIPPED": "Пропусната",
+        "BILLED": "Платена",
+        "DELIVERED": "Доставена",
+        "FAILED": "Неуспешна"
+      },
+      "actions": "Управление",
+      "skip": "Пропусни следващата доставка",
+      "pause": "Пауза",
+      "resume": "Продължи",
+      "reschedule": "Премести следващата доставка",
+      "rescheduleDate": "Нова дата",
+      "cancel": "Прекрати абонамента",
+      "cancelReason": "Защо прекратявате? (по желание)",
+      "done": "Абонаментът ви е обновен."
     }
   },
   "seo": {
