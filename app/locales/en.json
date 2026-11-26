@@ -740,5 +740,20 @@
     "fullName": "{firstName} {lastName}",
     "times": "× {quantity}",
     "quantityOf": "{quantity} × {item}"
+  },
+  "subscriber": {
+    "channels": {
+      "title": "Subscriptions",
+      "legend": "Choose where to get the store's messages.",
+      "current": "current",
+      "save": "Save",
+      "saved": "Your changes are saved.",
+      "none": "No active subscriptions."
+    },
+    "verified": {
+      "title": "Your e-mail is confirmed",
+      "text": "Thank you! You'll now get the store's news.",
+      "home": "Go to the home page"
+    }
   }
 }
