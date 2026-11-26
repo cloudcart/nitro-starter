@@ -472,7 +472,19 @@
       "billingAddress": "Адрес за фактуриране",
       "returnItems": "Върнете продукти от тази поръчка",
       "returnUntil": "до {date}",
-      "placedOn": "Направена на {date}"
+      "placedOn": "Направена на {date}",
+      "invoice": {
+        "title": "Фактура",
+        "numbered": "Фактура №{number}",
+        "view": "Отворете фактурата",
+        "download": "Изтеглете фактурата"
+      },
+      "proforma": {
+        "title": "Проформа фактура",
+        "numbered": "Проформа фактура №{number}",
+        "view": "Отворете проформата",
+        "download": "Изтеглете проформата"
+      }
     },
     "returnStatus": {
       "PENDING": "В обработка",

@@ -472,7 +472,19 @@
       "billingAddress": "Billing address",
       "returnItems": "Return items from this order",
       "returnUntil": "until {date}",
-      "placedOn": "Placed on {date}"
+      "placedOn": "Placed on {date}",
+      "invoice": {
+        "title": "Invoice",
+        "numbered": "Invoice {number}",
+        "view": "Open the invoice",
+        "download": "Download the invoice"
+      },
+      "proforma": {
+        "title": "Proforma invoice",
+        "numbered": "Proforma invoice {number}",
+        "view": "Open the proforma",
+        "download": "Download the proforma"
+      }
     },
     "returnStatus": {
       "PENDING": "Being processed",
