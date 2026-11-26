@@ -810,5 +810,14 @@
     "order": "Order {number}",
     "empty": "There is nothing left to review. Thank you!",
     "more": "More products"
+  },
+  "cartAdd": {
+    "title": "This product could not be added",
+    "toCart": "Go to the cart"
+  },
+  "tooManyAttempts": {
+    "title": "Too many attempts",
+    "text": "Please wait a minute and try again.",
+    "home": "Go to the home page"
   }
 }
