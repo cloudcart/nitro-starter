@@ -8,17 +8,22 @@ import {
   Scripts,
   ScrollRestoration,
   type ShouldRevalidateFunction,
+  useLocation,
+  useMatches,
   useRouteError,
   useRouteLoaderData,
 } from 'react-router';
 import {
   Analytics,
+  type AnalyticsRouteHandle,
   answeredWithCart,
   clearLatestCart,
   createTranslator,
   getCloudCartPayExpressSettings,
   getConsentFromCookieHeader,
   getCookieConsent,
+  getGoogleSignInSettings,
+  type GoogleSignInSettings,
   getMarketingPixels,
   isSharedPage,
   shopAnalyticsFrom,
@@ -29,6 +34,7 @@ import {
 } from '@cloudcart/nitrogen';
 import {
   GoogleConsentMode,
+  GoogleOneTap,
   PrivacyBanner,
   PrivacyBannerScript,
   SubscribePopups,
@@ -138,7 +144,7 @@ export async function loader(args: Route.LoaderArgs) {
 async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
 
-  const [header, cookieConsent, cloudCartPayExpress] = await Promise.all([
+  const [header, cookieConsent, cloudCartPayExpress, googleSignIn] = await Promise.all([
     // The menu with the shop's name, logo and domain, which the merchant edits: at most a minute old.
     storefront.query(HEADER_QUERY, {
       cache: storefront.CacheSettings(),
@@ -147,6 +153,8 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     getCookieConsent({storefront}),
     // CloudCart Pay's Apple Pay and Google Pay buttons, for the product page: from the cookie banner's own call (T-619).
     getCloudCartPayExpressSettings({storefront}),
+    // Google's sign-in prompt, for a visitor who is not signed in: from the same call (T-710).
+    getGoogleSignInSettings({storefront}),
   ]);
 
   const translations = await getTranslations(header.localization.language.isoCode);
@@ -154,7 +162,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   // paints with the page, not after hydration.
   const consentChoice = getConsentFromCookieHeader(request.headers.get('Cookie'), cookieConsent?.cookieName);
 
-  return {header, cookieConsent, cloudCartPayExpress, consentChoice, translations};
+  return {header, cookieConsent, cloudCartPayExpress, googleSignIn, consentChoice, translations};
 }
 
 /**
@@ -306,6 +314,7 @@ function AppShell({data: root, children}: {data: Awaited<ReturnType<RootLoader>>
         <PolicyConsentRequest />
         <StoreValidityMessages />
         <AffinitySetup isLoggedIn={data.isLoggedIn} />
+        <GoogleSignInPrompt isLoggedIn={data.isLoggedIn} settings={data.googleSignIn} />
       </Analytics.Provider>
     </TranslationsProvider>
   );
@@ -328,6 +337,34 @@ function AffinitySetup({isLoggedIn}: {isLoggedIn: Streamed<boolean>}) {
 function CustomerSignals({signedIn}: {signedIn: boolean}) {
   useCustomerSignals({signedIn, url: '/recommendation-signals'});
   return null;
+}
+
+/**
+ * Google's own sign-in prompt (T-710) for a visitor who is not signed in, on a store that signs customers in with
+ * Google — not on a page that carries a private link (its route's `handle.analytics.private`) and not on the sign-in
+ * and registration pages, which have their own steps.
+ */
+function GoogleSignInPrompt({
+  isLoggedIn,
+  settings,
+}: {
+  isLoggedIn: Streamed<boolean>;
+  settings: GoogleSignInSettings | null;
+}) {
+  const matches = useMatches();
+  const {pathname} = useLocation();
+  const hidden =
+    pathname.startsWith('/auth/') ||
+    matches.some((match) => (match.handle as AnalyticsRouteHandle | undefined)?.analytics?.private === true);
+  if (!settings || hidden) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <Await resolve={isLoggedIn} errorElement={null}>
+        {(signedIn) => (signedIn ? null : <GoogleOneTap settings={settings} />)}
+      </Await>
+    </Suspense>
+  );
 }
 
 /** The store's words, not the browser's, for a form the browser will not send (B-454). */

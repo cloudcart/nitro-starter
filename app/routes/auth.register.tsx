@@ -1,7 +1,7 @@
 import {data, Form, Link, redirect, useActionData, useLoaderData, useSearchParams} from 'react-router';
 import type {Route} from './+types/auth.register';
 import {errorMeta, metaTranslator, privateMeta} from '~/lib/meta';
-import {useTranslation} from '@cloudcart/nitrogen';
+import {localRedirectPath, useTranslation} from '@cloudcart/nitrogen';
 import {
   buyerUserAgent,
   CheckboxField,
@@ -29,14 +29,34 @@ export async function loader({context}: Route.LoaderArgs) {
   const {policies} = await context.storefront.query(REGISTER_POLICIES_QUERY, {
     cache: context.storefront.CacheSettings(),
   });
-  return {policies};
+  // After Google's prompt for an e-mail the store has no customer for: Google's e-mail and names (T-710).
+  return {policies, google: context.customerAccount.googleRegistration()};
 }
 
-/** /auth/register — create an account, then sign in with the code that is e-mailed. */
+/**
+ * /auth/register — create an account, then sign in with the code that is e-mailed; or, after Google's prompt, with the
+ * e-mail Google confirmed and no code: signed in at once.
+ */
 export async function action({request, context}: Route.ActionArgs) {
   const {storefront, customerAccount} = context;
   const form = await request.formData();
   const {text, optional} = formFields(form);
+
+  const google = customerAccount.googleRegistration();
+  if (google && form.get('google') === 'on') {
+    const {customerUserErrors} = await customerAccount.registerWithGoogle({
+      firstName: optional('firstName'),
+      lastName: optional('lastName'),
+      phone: optional('phone'),
+      acceptsMarketing: form.get('acceptsMarketing') === 'on',
+      acceptedPolicyIds: form.getAll('acceptedPolicyIds').map(String),
+      buyerUserAgent: buyerUserAgent(request),
+    });
+    if (customerUserErrors.length)
+      return data({errors: customerUserErrors as FormError[], created: false, email: google.email});
+    throw redirect(localRedirectPath(new URL(request.url).searchParams.get('redirect')) ?? '/account');
+  }
+
   const email = text('email');
 
   const customerCreate = payloadOf(
@@ -68,7 +88,7 @@ export default function Register() {
   const {t} = useTranslation();
   // The sign-in's way back (B-455): signing in from here returns there too.
   const back = useSearchParams()[0].get('redirect');
-  const {policies} = useLoaderData<typeof loader>();
+  const {policies, google} = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   // The first form asks for a sign-in code (`/auth/login`), the second registers here.
   const askingCode = useSubmission('/auth/login') !== null;
@@ -97,10 +117,24 @@ export default function Register() {
   return (
     <div className="mx-auto flex max-w-narrow flex-col gap-8 px-gutter py-16 md:px-gutter-md">
       <h1 className="text-title">{t('auth.registerTitle')}</h1>
+      {google && <p className="text-muted">{t('auth.googleConfirmed')}</p>}
       <Form method="post" className="flex flex-col gap-4">
+        {google && <input type="hidden" name="google" value="on" />}
         <div className="grid grid-cols-2 gap-4">
-          <Field label={t('form.firstName')} name="firstName" autoComplete="given-name" errors={result?.errors} />
-          <Field label={t('form.lastName')} name="lastName" autoComplete="family-name" errors={result?.errors} />
+          <Field
+            label={t('form.firstName')}
+            name="firstName"
+            autoComplete="given-name"
+            defaultValue={google?.firstName ?? undefined}
+            errors={result?.errors}
+          />
+          <Field
+            label={t('form.lastName')}
+            name="lastName"
+            autoComplete="family-name"
+            defaultValue={google?.lastName ?? undefined}
+            errors={result?.errors}
+          />
         </div>
         <Field
           label={t('form.email')}
@@ -108,7 +142,9 @@ export default function Register() {
           type="email"
           required
           autoComplete="email"
-          defaultValue={result?.email}
+          // Google's e-mail is the account's: shown, not changed.
+          readOnly={!!google}
+          defaultValue={google?.email ?? result?.email}
           errors={result?.errors}
         />
         <Field label={t('form.phone')} name="phone" type="tel" autoComplete="tel" errors={result?.errors} />

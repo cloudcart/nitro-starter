@@ -673,6 +673,7 @@
     "codeSent": "If {email} has an account, a sign-in code is on its way. Enter it below.",
     "otherEmail": "Use another e-mail",
     "registerTitle": "Create an account",
+    "googleConfirmed": "Google confirmed your e-mail. Check your details and create your account — no code needed.",
     "register": "Create account",
     "checkEmail": "Check your e-mail",
     "accountReady": "Your account is ready. We sent a sign-in code to {email}.",

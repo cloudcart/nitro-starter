@@ -5,7 +5,9 @@ import {
   cloudCartPayExpressSources,
   createContentSecurityPolicy,
   getCloudCartPayExpressSettings,
+  getGoogleSignInSettings,
   getMarketingPixels,
+  googleSignInSources,
   marketingPixelScriptSources,
   nitrogenContext,
   NonceProvider,
@@ -18,12 +20,13 @@ export default async function handleRequest(
   reactRouterContext: EntryContext,
   context: RouterContextProvider,
 ) {
-  // The pixels this store runs, and its CloudCart Pay buttons: the root loader's call, already answered, so no request
-  // of its own.
+  // The pixels this store runs, its CloudCart Pay buttons and its sign-in with Google: the root loader's call, already
+  // answered, so no request of its own.
   const storefront = context.get(nitrogenContext.storefront);
-  const [pixels, cloudCartPayExpress] = await Promise.all([
+  const [pixels, cloudCartPayExpress, googleSignIn] = await Promise.all([
     getMarketingPixels({storefront}).catch(() => null),
     getCloudCartPayExpressSettings({storefront}).catch(() => null),
+    getGoogleSignInSettings({storefront}).catch(() => null),
   ]);
 
   /**
@@ -31,7 +34,8 @@ export default async function handleRequest(
    * pixels this store runs (Google, Meta, TikTok; none for a store without
    * them, B-317), and of the Apple Pay and Google Pay scripts CloudCart Pay's
    * buttons load, on every page of a store that shows them: a page reached by
-   * a client-side navigation keeps the first page's policy (T-619). Images,
+   * a client-side navigation keeps the first page's policy (T-619) — and of
+   * Google's sign-in prompt, on a store that offers it (T-710). Images,
    * media, frames and fonts may come from any HTTPS address: product
    * descriptions and pages hold the merchant's own embeds (videos, maps) and
    * images from their CDN.
@@ -42,6 +46,7 @@ export default async function handleRequest(
         "'self'",
         ...marketingPixelScriptSources(pixels),
         ...cloudCartPayExpressSources(cloudCartPayExpress).scriptSrc,
+        ...googleSignInSources(googleSignIn).scriptSrc,
       ],
       connectSrc: ["'self'", 'https:', ...(import.meta.env.DEV ? ['ws://localhost:*', 'ws://127.0.0.1:*'] : [])],
       imgSrc: ["'self'", 'data:', 'https:'],
