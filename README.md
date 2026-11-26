@@ -109,6 +109,13 @@ working when a store moves to this storefront.
   is `true`. Turn it on only when the store's products have properties (the
   characteristics their categories give them): the comparison is a table of
   them, and without them it compares nothing.
+- **Sign-in with Google is on** while the store has the Google Connect app: the
+  "Sign in with Google" button on the sign-in and registration pages
+  (`GOOGLE_SIGN_IN_BUTTON_ENABLED`) and Google's One Tap prompt on every page
+  (`GOOGLE_ONE_TAP_ENABLED`), both in `app/lib/features.ts`; set either to
+  `false` when the merchant does not want it. Google shows them only on a domain
+  CloudCart's Google client lists: **to use One Tap and the button, contact
+  CloudCart's support with the storefront's domain.**
 
 ## Working with an AI assistant
 

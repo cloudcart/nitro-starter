@@ -12,8 +12,17 @@ export const COMPARE_ENABLED = false;
  * Google's sign-in prompt ("One Tap"): the visitor's Google accounts in the page's corner, one tap to sign in
  * (`<GoogleOneTap>` in the root, on every page for a visitor who is not signed in).
  *
- * Off by default: it is the merchant's choice, asked in the design. The "Sign in with Google" button on the sign-in and
- * registration pages does not depend on it — both show only while the store has the Google Connect app, and Google
- * draws them only on a domain CloudCart's Google client lists.
+ * On by default; turn it off when the merchant does not want it (asked in the design). It shows only while the store has
+ * the Google Connect app, and Google draws it only on a domain CloudCart's Google client lists: to use it, contact
+ * CloudCart's support with the storefront's domain, so CloudCart adds it.
  */
-export const GOOGLE_ONE_TAP_ENABLED = false;
+export const GOOGLE_ONE_TAP_ENABLED = true;
+
+/**
+ * The "Sign in with Google" button under the sign-in and registration forms (`app/components/GoogleSignIn.tsx`).
+ *
+ * On by default; turn it off when the merchant does not want it. Like the prompt, it shows only while the store has the
+ * Google Connect app, and Google draws it only on a domain CloudCart's Google client lists: the same request to
+ * CloudCart's support covers both.
+ */
+export const GOOGLE_SIGN_IN_BUTTON_ENABLED = true;
