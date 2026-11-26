@@ -97,7 +97,8 @@ const ICON_LINK = 'relative grid size-11 place-items-center rounded-button hover
 const PROFILE_LINK = 'flex h-11 min-w-11 items-center justify-center gap-2 rounded-button px-2 hover:no-underline';
 
 /**
- * A customer signed in with Google: the account's picture, in the icon's place, and its first name beside it from
+ * A customer signed in with Google: the account's picture, in the icon's place, and its first name beside it — in the
+ * main menu's type, which it inherits from the header — from
  * `md` up (a phone's header has no room for it). The picture is Google's: loaded with no referrer, and when there is
  * none, the icon.
  */
@@ -118,7 +119,7 @@ function GoogleProfileBadge({profile}: {profile: GoogleProfile}) {
         <AccountIcon />
       )}
       {profile.firstName && (
-        <span className="hidden max-w-32 truncate text-small font-medium md:inline" aria-hidden="true">
+        <span className="hidden max-w-32 truncate md:inline" aria-hidden="true">
           {profile.firstName}
         </span>
       )}
