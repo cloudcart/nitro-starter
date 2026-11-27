@@ -628,7 +628,13 @@
       "expiry": {
         "EXPIRED": "Expired unused",
         "EXPIRING": "Expires soon"
-      }
+      },
+      "topUp": "Top up the wallet",
+      "topUpHint": "Pick an amount: you pay for it at the store's checkout, and it is added once paid.",
+      "customAmount": "Other amount",
+      "topUpMinimum": "From",
+      "topUpMaximum": "up to",
+      "topUpSubmit": "Top up"
     },
     "giftCards": {
       "recipient": "Recipient",

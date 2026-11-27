@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from 'react-router';
+import {data, Link, redirect, useActionData, useLoaderData} from 'react-router';
 import {getPaginationVariables, useTranslation} from '@cloudcart/nitrogen';
 import {Money} from '@cloudcart/nitrogen-react';
 import type {Route} from './+types/account.wallet';
@@ -8,11 +8,12 @@ import {missingResource} from '~/lib/missing';
 import {AccountSection} from '~/components/AccountSection';
 import {PaginatedTable} from '~/components/DataTable';
 import {DateText} from '~/components/DateText';
-import {FormStatus} from '~/components/FormFields';
+import {type FormError, FormStatus} from '~/components/FormFields';
 import {GiftCardRedeemForm} from '~/components/GiftCardRedeemForm';
+import {CUSTOM_TOP_UP, WALLET_TOP_UP_FRAGMENT, WalletTopUpForm} from '~/components/WalletTopUpForm';
 import {Badge} from '~/components/ui/Badge';
 import {EmptyState} from '~/components/ui/EmptyState';
-import {integerOf} from '~/lib/action';
+import {API_ERROR, formFields, integerOf, payloadOf} from '~/lib/action';
 import {takeWalletNotice} from '~/lib/gift-cards.server';
 
 export const meta: Route.MetaFunction = ({matches}) => privateMeta(metaTranslator(matches)('account.nav.wallet'));
@@ -37,9 +38,33 @@ export async function loader({request, url, context}: Route.LoaderArgs) {
   };
 }
 
+/**
+ * "Top up": the store makes its own cart for the amount and answers the link to its checkout, where the customer pays;
+ * the browser goes there. What the store refused comes back to the form.
+ */
+export async function action({request, context}: Route.ActionArgs) {
+  const {text, optional} = formFields(await request.formData());
+  const choice = text('amountId');
+  const payload = payloadOf(
+    await context.customerAccount.mutate(TOP_UP_MUTATION, {
+      variables:
+        choice === CUSTOM_TOP_UP
+          ? {amountId: null, customAmount: optional('customAmount')}
+          : {amountId: choice, customAmount: null},
+    }),
+    'customerWalletTopUp',
+  );
+  if (payload?.checkoutUrl) throw redirect(payload.checkoutUrl);
+
+  return data<{errors: FormError[]}>({
+    errors: payload?.customerUserErrors.length ? payload.customerUserErrors : [API_ERROR],
+  });
+}
+
 export default function Wallet() {
   const {t} = useTranslation();
   const {wallet, filtered, redeems, notice} = useLoaderData<typeof loader>();
+  const topUpErrors = useActionData<typeof action>()?.errors;
 
   return (
     <AccountSection title={t('account.nav.wallet')}>
@@ -64,6 +89,12 @@ export default function Wallet() {
           </p>
         )}
       </div>
+      {wallet.topUp && (
+        <div className="flex flex-col gap-3">
+          <h3 className="text-subheading">{t('account.wallet.topUp')}</h3>
+          <WalletTopUpForm topUp={wallet.topUp} errors={topUpErrors} />
+        </div>
+      )}
       {redeems && (
         <div className="flex flex-col gap-3">
           <h3 className="text-subheading">{t('giftCard.redeem.title')}</h3>
@@ -161,6 +192,9 @@ const WALLET_QUERY = `#graphql
           currencyCode
           formatted
         }
+        topUp {
+          ...WalletTopUpFields
+        }
         expiringSoon {
           amount {
             amount
@@ -191,6 +225,20 @@ const WALLET_QUERY = `#graphql
     shop {
       giftCards {
         redeemOnPage
+      }
+    }
+  }
+  ${WALLET_TOP_UP_FRAGMENT}
+` as const;
+
+const TOP_UP_MUTATION = `#graphql
+  mutation WalletTopUp($customerAccessToken: String!, $amountId: ID, $customAmount: Decimal) {
+    customerWalletTopUp(customerAccessToken: $customerAccessToken, amountId: $amountId, customAmount: $customAmount) {
+      checkoutUrl
+      customerUserErrors {
+        field
+        message
+        code
       }
     }
   }

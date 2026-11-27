@@ -628,7 +628,13 @@
       "expiry": {
         "EXPIRED": "Изтекли неизползвани",
         "EXPIRING": "Изтичат скоро"
-      }
+      },
+      "topUp": "Зареди портфейла",
+      "topUpHint": "Изберете сума: плащате я в касата на магазина и тя се добавя след плащането.",
+      "customAmount": "Друга сума",
+      "topUpMinimum": "От",
+      "topUpMaximum": "до",
+      "topUpSubmit": "Зареди"
     },
     "giftCards": {
       "recipient": "Получател",
