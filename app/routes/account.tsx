@@ -14,7 +14,7 @@ export async function loader({context}: Route.LoaderArgs) {
   const {customerAccount} = context;
   await customerAccount.handleAuthStatus();
 
-  const {customer, shop, errors} = await customerAccount.query(CUSTOMER_QUERY);
+  const {customer, shop, checkoutSettings, errors} = await customerAccount.query(CUSTOMER_QUERY);
   if (errors?.length || !customer) {
     throw new Error('Customer not found');
   }
@@ -28,12 +28,16 @@ export async function loader({context}: Route.LoaderArgs) {
   // Paid content, once the customer bought some (the Membership app).
   const hasMemberPages = customer.memberPages.nodes.length > 0;
 
-  return {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages};
+  // The store keeps unconfirmed accounts from its checkout: the profile asks for the confirmation then.
+  const unconfirmedRestricted = checkoutSettings.registration.unconfirmedAccountsRestricted;
+
+  return {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages, unconfirmedRestricted};
 }
 
 export default function AccountLayout() {
   const {t} = useTranslation();
-  const {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages} = useLoaderData<typeof loader>();
+  const {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages, unconfirmedRestricted} =
+    useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-page px-gutter py-10 md:px-gutter-md">
@@ -48,7 +52,7 @@ export default function AccountLayout() {
           hasMemberPages={hasMemberPages}
         />
         <div className="min-w-0">
-          <Outlet context={{customer}} />
+          <Outlet context={{customer, unconfirmedRestricted}} />
         </div>
       </div>
     </div>
@@ -63,6 +67,8 @@ const CUSTOMER_QUERY = `#graphql
       email
       phone
       acceptsMarketing
+      emailConfirmed
+      pendingEmail
       subscriptions(first: 1) {
         nodes {
           id
@@ -72,6 +78,11 @@ const CUSTOMER_QUERY = `#graphql
         nodes {
           handle
         }
+      }
+    }
+    checkoutSettings {
+      registration {
+        unconfirmedAccountsRestricted
       }
     }
     shop {

@@ -558,7 +558,8 @@
     "welcome": "Welcome, {name}",
     "title": "Your account",
     "profile": {
-      "saved": "Your details were saved."
+      "saved": "Your details were saved.",
+      "savedConfirm": "Your details were saved. We sent a confirmation link to {email}."
     },
     "orders": {
       "none": "You have no orders yet.",
@@ -665,6 +666,11 @@
       "expired": "Expired",
       "active": "Active",
       "none": "You have no paid content."
+    },
+    "emailConfirmation": {
+      "pending": "We sent a confirmation link to {email}. Your e-mail changes to it once you open the link.",
+      "unconfirmed": "Your e-mail address is not confirmed. Open the link we sent you to confirm it.",
+      "send": "Send the link again"
     }
   },
   "seo": {
