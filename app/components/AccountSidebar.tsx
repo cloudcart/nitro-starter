@@ -19,6 +19,7 @@ const LINKS: AccountLink[] = [
 
 /** The gift cards, listed while the store runs the Gift Card app. */
 const GIFT_CARD_LINKS: AccountLink[] = [{to: '/account/gift-cards', label: 'account.nav.giftCards'}];
+const SUBSCRIPTION_LINKS: AccountLink[] = [{to: '/account/subscriptions', label: 'account.nav.subscriptions'}];
 
 /** The privacy pages, listed while the store runs the GDPR app. */
 const PRIVACY_LINKS: AccountLink[] = [
@@ -31,9 +32,23 @@ const PRIVACY_LINKS: AccountLink[] = [
  * The account's sections, the current one marked, and "Sign out". From 990 px a column beside the page; below, one
  * row that scrolls sideways.
  */
-export function AccountSidebar({hasPrivacyPages, hasGiftCards}: {hasPrivacyPages: boolean; hasGiftCards: boolean}) {
+export function AccountSidebar({
+  hasPrivacyPages,
+  hasGiftCards,
+  hasSubscriptions,
+}: {
+  hasPrivacyPages: boolean;
+  hasGiftCards: boolean;
+  /** The customer has a subscription (the Subscriptions app), as the store's own account menu shows it then. */
+  hasSubscriptions: boolean;
+}) {
   const {t} = useTranslation();
-  const links = [...LINKS, ...(hasGiftCards ? GIFT_CARD_LINKS : []), ...(hasPrivacyPages ? PRIVACY_LINKS : [])];
+  const links = [
+    ...LINKS,
+    ...(hasSubscriptions ? SUBSCRIPTION_LINKS : []),
+    ...(hasGiftCards ? GIFT_CARD_LINKS : []),
+    ...(hasPrivacyPages ? PRIVACY_LINKS : []),
+  ];
   const signingOut = useSubmission('/auth/logout') !== null;
 
   return (

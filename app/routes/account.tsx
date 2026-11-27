@@ -23,13 +23,15 @@ export async function loader({context}: Route.LoaderArgs) {
   const hasPrivacyPages = shop.gdprRequestTypes.length > 0;
   // The gift cards, while the store runs the Gift Card app.
   const hasGiftCards = Boolean(shop.giftCards);
+  // Subscriptions, once the customer has one (the Subscriptions app).
+  const hasSubscriptions = customer.subscriptions.nodes.length > 0;
 
-  return {customer, hasPrivacyPages, hasGiftCards};
+  return {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions};
 }
 
 export default function AccountLayout() {
   const {t} = useTranslation();
-  const {customer, hasPrivacyPages, hasGiftCards} = useLoaderData<typeof loader>();
+  const {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-page px-gutter py-10 md:px-gutter-md">
@@ -37,7 +39,11 @@ export default function AccountLayout() {
         {customer.firstName ? t('account.welcome', {name: customer.firstName}) : t('account.title')}
       </h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[var(--container-account-nav)_minmax(0,1fr)] lg:gap-12">
-        <AccountSidebar hasPrivacyPages={hasPrivacyPages} hasGiftCards={hasGiftCards} />
+        <AccountSidebar
+          hasPrivacyPages={hasPrivacyPages}
+          hasGiftCards={hasGiftCards}
+          hasSubscriptions={hasSubscriptions}
+        />
         <div className="min-w-0">
           <Outlet context={{customer}} />
         </div>
@@ -54,6 +60,11 @@ const CUSTOMER_QUERY = `#graphql
       email
       phone
       acceptsMarketing
+      subscriptions(first: 1) {
+        nodes {
+          id
+        }
+      }
     }
     shop {
       gdprRequestTypes

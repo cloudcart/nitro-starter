@@ -52,6 +52,7 @@ import {openedPicture} from '~/lib/opening';
 import {productAffinityVariants, YoursContext, yoursKey} from '~/lib/affinity';
 import {missingResource} from '~/lib/missing';
 import {SHARED_PAGE} from '~/lib/page-cache';
+import {SELLING_PLAN_GROUP_FRAGMENT} from '~/components/SellingPlanPicker';
 
 /** The same page for every visitor: served from the page cache (`server.ts`). */
 export const handle = SHARED_PAGE;
@@ -771,6 +772,10 @@ const PRODUCT_FRAGMENT = `#graphql
         ...ProductQuantityTier
       }
     }
+    # The store's subscription plans for it (the Subscriptions app); empty when it sells none (T-722).
+    sellingPlanGroups {
+      ...SellingPlanGroupFields
+    }
     # How CloudCart Pay's Apple Pay and Google Pay buttons buy it; null when they cannot (T-619).
     cloudCartPayExpress {
       shippingRequired
@@ -876,6 +881,7 @@ const PRODUCT_FRAGMENT = `#graphql
   }
   ${PRODUCT_VARIANT_FRAGMENT}
   ${PRODUCT_QUANTITY_TIER_FRAGMENT}
+  ${SELLING_PLAN_GROUP_FRAGMENT}
 ` as const;
 
 const PRODUCT_QUERY = `#graphql

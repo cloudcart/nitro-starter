@@ -87,7 +87,7 @@ export default function Subscription() {
     <SubscriptionDetails
       subscription={subscription}
       back={
-        <Link to="/account" className="text-small text-muted">
+        <Link to="/account/subscriptions" className="text-small text-muted">
           <span aria-hidden="true">← </span>
           {t('account.subscription.back')}
         </Link>

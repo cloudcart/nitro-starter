@@ -11,6 +11,7 @@ import {
   ProductCustomizations,
 } from '~/components/ProductCustomizations';
 import {ProductOptions, shownOptions} from '~/components/ProductOptions';
+import {SellingPlanPicker} from '~/components/SellingPlanPicker';
 import {type PieceVariant, QuantityTiers} from '~/components/QuantityTiers';
 import {Button, buttonClass} from '~/components/ui/Button';
 import {Price} from '~/components/ui/Price';
@@ -71,6 +72,7 @@ export function ProductForm({
     | 'selectedOrFirstAvailableVariant'
     | 'adjacentVariants'
     | 'cloudCartPayExpress'
+    | 'sellingPlanGroups'
   >;
   productOptions: MappedProductOptions[];
   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
@@ -87,6 +89,8 @@ export function ProductForm({
 }) {
   const {t} = useTranslation();
   const [answers, setAnswers] = useState<CustomizationAnswers>({});
+  // A subscription plan, when the store sells the product on one and the buyer chose it; null buys it once.
+  const [sellingPlanId, setSellingPlanId] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [buyRow, setBuyRow] = useState<HTMLDivElement | null>(null);
@@ -105,6 +109,7 @@ export function ProductForm({
     merchandiseId: selectedVariant.id,
     quantity: amount,
     customizations: Object.values(answers).filter(isAnswered),
+    ...(sellingPlanId && {sellingPlanId}),
     // What the cart shows of the line until the store's cart comes back (`useOptimisticCart`; B-244).
     selectedVariant,
   };
@@ -143,6 +148,7 @@ export function ProductForm({
           </div>
         </div>
       )}
+      <SellingPlanPicker groups={product.sellingPlanGroups} value={sellingPlanId} onChange={setSellingPlanId} />
       <ProductCustomizations
         customizations={product.customizations}
         answers={answers}
@@ -222,12 +228,13 @@ export function ProductForm({
             </AddToCartButton>
           </div>
           {/* CloudCart Pay's Apple Pay and Google Pay buttons buy one line: none while the pieces are of several
-              variants (T-619). */}
+              variants (T-619), nor for a subscription. */}
           <WalletButtons
             rules={product.cloudCartPayExpress}
             signedIn={signedIn}
             merchandise={
-              mixed
+              // A subscription is bought through the store's checkout, which saves the card for the next charges.
+              mixed || sellingPlanId
                 ? null
                 : {
                     line: {

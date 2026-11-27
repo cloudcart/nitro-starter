@@ -309,6 +309,12 @@
       "shipping": "Delivery",
       "error": "Paying with the wallet did not work. Try again in a moment.",
       "processing": "Your payment went through. Opening your order…"
+    },
+    "subscription": {
+      "title": "Subscription",
+      "oneTime": "One-time purchase",
+      "subscribe": "Subscribe and save",
+      "cancelAnytime": "You can cancel at any time from your account."
     }
   },
   "quantity": {
@@ -450,7 +456,8 @@
       "yourData": "Your data",
       "signOut": "Sign out",
       "wallet": "Wallet",
-      "giftCards": "Gift cards"
+      "giftCards": "Gift cards",
+      "subscriptions": "Subscriptions"
     },
     "order": {
       "number": "Order #{number}",
@@ -582,7 +589,7 @@
     },
     "subscription": {
       "title": "Subscription {reference}",
-      "back": "Back to your account",
+      "back": "Back to your subscriptions",
       "status": {
         "ACTIVE": "Active",
         "PAUSED": "Paused",
@@ -644,6 +651,10 @@
       "resend": "Send again",
       "resent": "The gift card was sent to its recipient again.",
       "none": "You have no gift cards yet."
+    },
+    "subscriptions": {
+      "reference": "Subscription",
+      "none": "You have no subscriptions."
     }
   },
   "seo": {
