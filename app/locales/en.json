@@ -486,7 +486,9 @@
         "numbered": "Proforma invoice {number}",
         "view": "Open the proforma",
         "download": "Download the proforma"
-      }
+      },
+      "buyAgain": "Buy again",
+      "buyAgainHelp": "Adds all the order's products to the cart again"
     },
     "returnStatus": {
       "PENDING": "Being processed",
@@ -839,6 +841,11 @@
   },
   "cartAdd": {
     "title": "This product could not be added",
+    "toCart": "Go to the cart"
+  },
+  "reorder": {
+    "title": "Buy again",
+    "refused": "Some of the order's products could not be added. The others are in the cart.",
     "toCart": "Go to the cart"
   },
   "tooManyAttempts": {

@@ -1,6 +1,6 @@
 import {redirect, useLoaderData} from 'react-router';
 import {useTranslation} from '@cloudcart/nitrogen';
-import type {Route} from './+types/cart.add.$variant.($quantity)';
+import type {Route} from './+types/cart_.add.$variant.($quantity)';
 import {metaTranslator, privateMeta} from '~/lib/meta';
 import {integerOf} from '~/lib/action';
 import {ButtonLink} from '~/components/ui/Button';

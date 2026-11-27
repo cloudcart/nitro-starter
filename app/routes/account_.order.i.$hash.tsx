@@ -22,11 +22,11 @@ export async function loader({params, context}: Route.LoaderArgs) {
 }
 
 export default function OrderByLink() {
-  const {order} = useLoaderData<typeof loader>();
+  const {order, buyAgain} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-page px-gutter py-10 md:px-gutter-md">
-      <OrderDetails order={order} heading="h1" />
+      <OrderDetails order={order} heading="h1" buyAgain={buyAgain} />
     </div>
   );
 }

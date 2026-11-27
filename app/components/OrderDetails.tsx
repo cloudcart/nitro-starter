@@ -4,6 +4,7 @@ import {Translated, useTranslation} from '@cloudcart/nitrogen';
 import {Image, Money} from '@cloudcart/nitrogen-react';
 import type {OrderDetailsFragment} from 'storefrontapi.generated';
 import {ADDRESS_CARD_FRAGMENT, AddressCard} from '~/components/AddressCard';
+import {BuyAgainForm, type BuyAgainTarget} from '~/components/BuyAgainForm';
 import {GaranLabel} from '~/components/GaranLabel';
 import {DataTable} from '~/components/DataTable';
 import {OrderStatus} from '~/components/OrderStatus';
@@ -21,12 +22,15 @@ export function OrderDetails({
   order,
   heading: Heading = 'h2',
   back,
+  buyAgain,
 }: {
   order: OrderDetailsFragment;
   /** `h1` on a page of its own; `h2` under the account's own heading. */
   heading?: 'h1' | 'h2';
   /** A way back, above the heading, where the page has one. */
   back?: ReactNode;
+  /** How "Buy again" names this order: the page's link, or the signed-in buyer's own order. */
+  buyAgain?: BuyAgainTarget;
 }) {
   const {t} = useTranslation();
   const {fulfillment, returnEligibility} = order;
@@ -49,7 +53,10 @@ export function OrderDetails({
             )}
           </p>
         </div>
-        <OrderStatus order={order} />
+        <div className="flex flex-wrap items-center gap-3">
+          <OrderStatus order={order} />
+          {buyAgain && order.reorderable && <BuyAgainForm target={buyAgain} />}
+        </div>
       </div>
 
       {fulfillment?.trackingNumber && (
@@ -226,7 +233,9 @@ export const ORDER_DETAILS_FRAGMENT = `#graphql
     downloadUrl
   }
   fragment OrderDetails on Order {
+    id
     orderNumber
+    reorderable
     processedAt
     financialStatus
     fulfillmentStatus

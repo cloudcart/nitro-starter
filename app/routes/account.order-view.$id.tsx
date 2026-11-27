@@ -25,6 +25,7 @@ export default function OrderView() {
   return (
     <OrderDetails
       order={order}
+      buyAgain={{orderId: order.id}}
       back={
         <Link to="/account/orders" className="text-small text-muted">
           <span aria-hidden="true">← </span>

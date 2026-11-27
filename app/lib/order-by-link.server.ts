@@ -17,7 +17,8 @@ export async function orderByLink({context}: Pick<Route.LoaderArgs, 'context'>, 
   });
   if (!order) throw missingResource(errors, 'Order not found');
 
-  return {order};
+  // "Buy again" names the order by the same link.
+  return {order, buyAgain: {orderHash: hash, kind}};
 }
 
 const ORDER_BY_HASH_QUERY = `#graphql
