@@ -25,13 +25,15 @@ export async function loader({context}: Route.LoaderArgs) {
   const hasGiftCards = Boolean(shop.giftCards);
   // Subscriptions, once the customer has one (the Subscriptions app).
   const hasSubscriptions = customer.subscriptions.nodes.length > 0;
+  // Paid content, once the customer bought some (the Membership app).
+  const hasMemberPages = customer.memberPages.nodes.length > 0;
 
-  return {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions};
+  return {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages};
 }
 
 export default function AccountLayout() {
   const {t} = useTranslation();
-  const {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions} = useLoaderData<typeof loader>();
+  const {customer, hasPrivacyPages, hasGiftCards, hasSubscriptions, hasMemberPages} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-page px-gutter py-10 md:px-gutter-md">
@@ -43,6 +45,7 @@ export default function AccountLayout() {
           hasPrivacyPages={hasPrivacyPages}
           hasGiftCards={hasGiftCards}
           hasSubscriptions={hasSubscriptions}
+          hasMemberPages={hasMemberPages}
         />
         <div className="min-w-0">
           <Outlet context={{customer}} />
@@ -63,6 +66,11 @@ const CUSTOMER_QUERY = `#graphql
       subscriptions(first: 1) {
         nodes {
           id
+        }
+      }
+      memberPages(first: 1) {
+        nodes {
+          handle
         }
       }
     }

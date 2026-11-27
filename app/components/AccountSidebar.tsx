@@ -20,6 +20,7 @@ const LINKS: AccountLink[] = [
 /** The gift cards, listed while the store runs the Gift Card app. */
 const GIFT_CARD_LINKS: AccountLink[] = [{to: '/account/gift-cards', label: 'account.nav.giftCards'}];
 const SUBSCRIPTION_LINKS: AccountLink[] = [{to: '/account/subscriptions', label: 'account.nav.subscriptions'}];
+const MEMBER_PAGE_LINKS: AccountLink[] = [{to: '/account/pages', label: 'account.nav.memberPages'}];
 
 /** The privacy pages, listed while the store runs the GDPR app. */
 const PRIVACY_LINKS: AccountLink[] = [
@@ -36,16 +37,20 @@ export function AccountSidebar({
   hasPrivacyPages,
   hasGiftCards,
   hasSubscriptions,
+  hasMemberPages,
 }: {
   hasPrivacyPages: boolean;
   hasGiftCards: boolean;
   /** The customer has a subscription (the Subscriptions app), as the store's own account menu shows it then. */
   hasSubscriptions: boolean;
+  /** The customer bought paid content (the Membership app). */
+  hasMemberPages: boolean;
 }) {
   const {t} = useTranslation();
   const links = [
     ...LINKS,
     ...(hasSubscriptions ? SUBSCRIPTION_LINKS : []),
+    ...(hasMemberPages ? MEMBER_PAGE_LINKS : []),
     ...(hasGiftCards ? GIFT_CARD_LINKS : []),
     ...(hasPrivacyPages ? PRIVACY_LINKS : []),
   ];

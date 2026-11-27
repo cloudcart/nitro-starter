@@ -457,7 +457,8 @@
       "signOut": "Sign out",
       "wallet": "Wallet",
       "giftCards": "Gift cards",
-      "subscriptions": "Subscriptions"
+      "subscriptions": "Subscriptions",
+      "memberPages": "Paid content"
     },
     "order": {
       "number": "Order #{number}",
@@ -655,6 +656,15 @@
     "subscriptions": {
       "reference": "Subscription",
       "none": "You have no subscriptions."
+    },
+    "memberPages": {
+      "page": "Page",
+      "product": "Bought with",
+      "until": "Access until",
+      "noEnd": "No end",
+      "expired": "Expired",
+      "active": "Active",
+      "none": "You have no paid content."
     }
   },
   "seo": {
@@ -895,5 +905,9 @@
       "signIn": "Sign in to redeem a gift card",
       "done": "The gift card is in your wallet."
     }
+  },
+  "privatePage": {
+    "noAccess": "No access",
+    "yours": "Your paid content"
   }
 }
