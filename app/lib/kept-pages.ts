@@ -9,6 +9,8 @@ export const KEPT_PAGES = [
   '/blog',
   '/blog/category/:handle',
   '/blog/tag/:handle',
+  '/bundles',
+  '/bundles/category/:handle',
   '/categories',
   '/category/:handle',
   '/contacts',

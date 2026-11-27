@@ -1,6 +1,6 @@
 import {Analytics, categoryAncestorsOf, useTranslation} from '@cloudcart/nitrogen';
 import type {CollectionQuery, ProductReviewDisplayFragment} from 'storefrontapi.generated';
-import {collectionPath} from '~/lib/urls';
+import {bundleCategoryPath, collectionPath} from '~/lib/urls';
 import type {Crumb} from './Breadcrumbs';
 import {ListingHeader} from './ListingHeader';
 import {ProductListing} from './ProductListing';
@@ -26,9 +26,12 @@ export function collectionCrumbs(collection: CrumbCollection & {breadcrumb: Crum
 export function CollectionView({
   collection,
   reviewDisplay,
+  bundles = false,
 }: {
   collection: Collection;
   reviewDisplay: ProductReviewDisplayFragment | null;
+  /** The category's bundles (`/bundles/category/{handle}`): under "Bundles", without its subcategories. */
+  bundles?: boolean;
 }) {
   const filters = useChosenFilters(collection.products.filters);
   const sort = useChosenSort();
@@ -39,9 +42,16 @@ export function CollectionView({
   return (
     <div className="mx-auto max-w-page px-gutter py-8 md:px-gutter-md">
       <ListingHeader
-        crumbs={collectionCrumbs(collection)}
+        crumbs={
+          bundles
+            ? [
+                {title: t('listing.bundles'), to: '/bundles'},
+                {title: collection.title, to: bundleCategoryPath(collection.handle)},
+              ]
+            : collectionCrumbs(collection)
+        }
         title={collection.title}
-        links={children.map((child) => ({title: child.title, to: collectionPath(child)}))}
+        links={bundles ? [] : children.map((child) => ({title: child.title, to: collectionPath(child)}))}
         linksLabel={t('listing.subcategories')}
       />
       <ReviewDisplayProvider value={reviewDisplay}>

@@ -9,11 +9,12 @@ import {missingResource} from '~/lib/missing';
  * A category (/category/{handle}) or a smart collection (/selection/{handle}):
  * the same data, at the address of its kind. The API is asked for that kind
  * only, so a handle that a category and a smart collection share reaches each
- * at its own address, and a handle of the other kind alone is a 404.
+ * at its own address, and a handle of the other kind alone is a 404. With `bundles`, only the category's bundles.
  */
 export async function loadCollection(
   {context, params, request, url}: Pick<CategoryRoute.LoaderArgs, 'context' | 'params' | 'request' | 'url'>,
   kind: 'category' | 'selection',
+  {bundles = false}: {bundles?: boolean} = {},
 ) {
   const {handle} = params;
   const {storefront, customerAccount} = context;
@@ -24,7 +25,10 @@ export async function loadCollection(
       handle,
       kind: kind === 'category' ? 'CATEGORY' : 'SMART_COLLECTION',
       ...getPaginationVariables(request, {pageBy: 24}),
-      filters: getFiltersFromParams(url.searchParams),
+      // A category's bundles (/bundles/category/{handle}) are its products of type bundle, as the store's own page.
+      filters: bundles
+        ? [...getFiltersFromParams(url.searchParams), {isBundle: true}]
+        : getFiltersFromParams(url.searchParams),
       sortKey,
       reverse,
       buyer: await customerAccount.getBuyer(),

@@ -34,6 +34,8 @@ const FILTER_FIELDS = {
   onSale: 'boolean',
   isNew: 'boolean',
   isFeatured: 'boolean',
+  // Bundles only: set by the bundles pages themselves (`/bundles`), not chosen in a facet.
+  isBundle: 'boolean',
   productMetafield: 'object',
   brandModel: 'object',
   category: 'object',
