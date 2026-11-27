@@ -741,7 +741,10 @@
     "haveAccount": "Already have an account?",
     "linkTitle": "This link did not sign you in",
     "linkText": "The link may have been used already or have expired. Sign in with a code sent to your e-mail instead.",
-    "linkSignIn": "Sign in with a code"
+    "linkSignIn": "Sign in with a code",
+    "linkSignedInTitle": "You are signed in",
+    "linkSignedInText": "This link has been used already, but you are signed in to your account.",
+    "linkAccount": "Go to your account"
   },
   "gdpr": {
     "intro": "What we keep about you, and how to get a copy of it or have it removed.",

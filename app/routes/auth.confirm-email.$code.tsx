@@ -18,9 +18,22 @@ export async function loader({params, context}: Route.LoaderArgs) {
   return signInByLink(context, 'CONFIRM_EMAIL', params.code);
 }
 
-/** What a link that signed no one in shows: the store's words, and sign-in by code. */
+/**
+ * What a link that signed no one in shows: the store's words, and sign-in by code — or, for a visitor already signed in
+ * (the link opened again after it signed them in), that they are, and the way to the account.
+ */
 export default function SignInLinkRefused({loaderData}: Route.ComponentProps) {
   const {t} = useTranslation();
+
+  if (loaderData.signedIn) {
+    return (
+      <div className="mx-auto flex max-w-form-page flex-col items-start gap-6 px-gutter py-10 md:px-gutter-md">
+        <h1 className="text-title">{t('auth.linkSignedInTitle')}</h1>
+        <p className="text-muted">{t('auth.linkSignedInText')}</p>
+        <ButtonLink to="/account">{t('auth.linkAccount')}</ButtonLink>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex max-w-form-page flex-col items-start gap-6 px-gutter py-10 md:px-gutter-md">
