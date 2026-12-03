@@ -146,6 +146,28 @@ export function ConsentCheckboxes({consents, errors}: {consents: OrderConsent[];
 }
 
 /**
+ * "I accept the <page>", the page opening in a new tab, with the required mark: a consent's label, in the order forms
+ * and beside CloudCart Pay's express buttons (`WalletButtons`).
+ */
+export function ConsentLabel({consent}: {consent: OrderConsent}) {
+  const {t} = useTranslation();
+
+  return (
+    <>
+      {t('form.accept')}{' '}
+      {consent.handle ? (
+        <a href={pagePath(consent.handle)} target="_blank" rel="noreferrer" className="inline-link">
+          {consent.title}
+        </a>
+      ) : (
+        consent.title
+      )}
+      {consent.required && <RequiredMark />}
+    </>
+  );
+}
+
+/**
  * "I accept the <page>" for each item, its page opening in a new tab, with the errors about the list (B-204) — those
  * shown even when the list the page has is empty, as when the store added a policy since it was read (B-424).
  */
@@ -164,19 +186,7 @@ function AcceptCheckboxes({name, items, errors}: {name: string; items: OrderCons
           name={name}
           value={item.id}
           required={item.required}
-          label={
-            <>
-              {t('form.accept')}{' '}
-              {item.handle ? (
-                <a href={pagePath(item.handle)} target="_blank" rel="noreferrer" className="inline-link">
-                  {item.title}
-                </a>
-              ) : (
-                item.title
-              )}
-              {item.required && <RequiredMark />}
-            </>
-          }
+          label={<ConsentLabel consent={item} />}
         />
       ))}
       {own.map((error) => (

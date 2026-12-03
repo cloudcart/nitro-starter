@@ -308,7 +308,8 @@
       "subtotal": "Goods",
       "shipping": "Delivery",
       "error": "Paying with the wallet did not work. Try again in a moment.",
-      "processing": "Your payment went through. Opening your order…"
+      "processing": "Your payment went through. Opening your order…",
+      "consentsIntro": "Accept the terms below, then tap Apple Pay or Google Pay again."
     },
     "subscription": {
       "title": "Subscription",

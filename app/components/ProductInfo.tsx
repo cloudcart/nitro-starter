@@ -1,6 +1,6 @@
 import {type ComponentProps, type ReactNode, useState} from 'react';
 import {Link} from 'react-router';
-import {type MappedProductOptions, useAnalytics, useTranslation} from '@cloudcart/nitrogen';
+import {cloudCartPayExpressSells, type MappedProductOptions, useAnalytics, useTranslation} from '@cloudcart/nitrogen';
 import {Image} from '@cloudcart/nitrogen-react';
 import type {FormPolicyFragment, ProductFragment, ProductPageSettingsQuery} from 'storefrontapi.generated';
 import {EnergyClass} from '~/components/EnergyClass';
@@ -151,7 +151,10 @@ export function ProductInfo({
             productId={product.id}
             bundle={product.bundle}
             price={selectedVariant?.price}
-            walletRules={product.cloudCartPayExpress}
+            // No express buttons for a bundle on request or for news of its stock (DIN-7567).
+            walletRules={
+              selectedVariant && !cloudCartPayExpressSells(selectedVariant) ? null : product.cloudCartPayExpress
+            }
             signedIn={isLoggedIn}
           />
         </>

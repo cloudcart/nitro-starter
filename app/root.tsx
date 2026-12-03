@@ -19,6 +19,7 @@ import {
   answeredWithCart,
   clearLatestCart,
   createTranslator,
+  getCloudCartPayExpressConsents,
   getCloudCartPayExpressSettings,
   getConsentFromCookieHeader,
   getCookieConsent,
@@ -161,12 +162,28 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     getGoogleSignInSettings({storefront}),
   ]);
 
-  const translations = await getTranslations(header.localization.language.isoCode);
+  const [translations, cloudCartPayExpressConsents] = await Promise.all([
+    getTranslations(header.localization.language.isoCode),
+    // The consents those buttons ask for before they pay, when the merchant wants them (DIN-7589). Not worth failing
+    // the page over: without them the buttons stay hidden, as the store would refuse their order.
+    getCloudCartPayExpressConsents({storefront, settings: cloudCartPayExpress}).catch((error: unknown) => {
+      console.error(error);
+      return null;
+    }),
+  ]);
   // The visitor's stored cookie choice, so the first HTML already holds the banner for one who has not chosen: it
   // paints with the page, not after hydration.
   const consentChoice = getConsentFromCookieHeader(request.headers.get('Cookie'), cookieConsent?.cookieName);
 
-  return {header, cookieConsent, cloudCartPayExpress, googleSignIn, consentChoice, translations};
+  return {
+    header,
+    cookieConsent,
+    cloudCartPayExpress,
+    cloudCartPayExpressConsents,
+    googleSignIn,
+    consentChoice,
+    translations,
+  };
 }
 
 /**

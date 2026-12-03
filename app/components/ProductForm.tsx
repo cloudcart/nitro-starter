@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {useFetcher, useNavigate, useRouteLoaderData} from 'react-router';
-import {type MappedProductOptions, useTranslation} from '@cloudcart/nitrogen';
+import {cloudCartPayExpressSells, type MappedProductOptions, useTranslation} from '@cloudcart/nitrogen';
 import {AddToCartButton, Image, useAddToCart} from '@cloudcart/nitrogen-react';
 import type {ProductFragment} from 'storefrontapi.generated';
 import {AddToCartOffers} from '~/components/AddToCartOffers';
@@ -228,13 +228,14 @@ export function ProductForm({
             </AddToCartButton>
           </div>
           {/* CloudCart Pay's Apple Pay and Google Pay buttons buy one line: none while the pieces are of several
-              variants (T-619), nor for a subscription. */}
+              variants (T-619), nor for a subscription, nor for a variant on request or for news of its stock
+              (DIN-7567), which the store does not sell this way. */}
           <WalletButtons
             rules={product.cloudCartPayExpress}
             signedIn={signedIn}
             merchandise={
               // A subscription is bought through the store's checkout, which saves the card for the next charges.
-              mixed || sellingPlanId
+              mixed || sellingPlanId || !cloudCartPayExpressSells(selectedVariant)
                 ? null
                 : {
                     line: {
