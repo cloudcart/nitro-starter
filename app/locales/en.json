@@ -252,7 +252,8 @@
       "times": {
         "one": "× {count} instalment",
         "other": "× {count} instalments"
-      }
+      },
+      "compare": "Compare instalment plans"
     },
     "inStores": "Available in our stores",
     "compare": {

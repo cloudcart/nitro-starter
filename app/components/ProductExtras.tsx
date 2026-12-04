@@ -77,8 +77,8 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
             // The column's gap folds in with it: taken back by the margin, given inside the fold.
             <div className="-mt-6 grid grid-rows-[1fr] transition-[grid-template-rows] duration-200 ease-linear starting:grid-rows-[0fr]">
               <div className="min-h-0 overflow-hidden">
-                <section className="mt-6 rounded-card border border-border px-4 py-2">
-                  <h2 className="pt-1 text-small font-medium">{t('product.instalments')}</h2>
+                <section className="mt-6">
+                  <h2 className="text-small text-muted">{t('product.instalments')}</h2>
                   <ul className="divide-y divide-border">
                     {offers.map((offer) => {
                       // sf gives the plans lowest monthly payment first, and never none (B-226).
@@ -90,7 +90,7 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                             aria-haspopup="dialog"
                             disabled={!current}
                             onClick={() => open(offer.provider.handle)}
-                            className="-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-center gap-3 rounded-input px-2 py-2 text-left transition-colors hover:bg-surface disabled:cursor-default"
+                            className="group flex w-full cursor-pointer items-center gap-3 py-2.5 text-left disabled:cursor-default"
                           >
                             <span className="flex h-6 min-w-0 flex-1 items-center">
                               <ProviderLogo offer={offer} height={24} />
@@ -106,23 +106,26 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                                 {t('product.instalmentMonths', {count: cheapest.months})}
                               </span>
                             </span>
-                            <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                            />
                           </button>
                         </li>
                       );
                     })}
                   </ul>
                   {offers.length > 1 && (
-                    <Button
-                      variant="secondary"
-                      fullWidth
+                    <button
+                      type="button"
                       aria-haspopup="dialog"
                       disabled={!current}
                       onClick={() => open(provider ?? offers[0]!.provider.handle)}
-                      className="my-2"
+                      className="inline-link mt-1 inline-flex items-center gap-0.5 text-small disabled:cursor-default"
                     >
-                      {t('product.credit.buy')}
-                    </Button>
+                      {t('product.credit.compare')}
+                      <ChevronRightIcon aria-hidden="true" className="size-3.5" />
+                    </button>
                   )}
                 </section>
               </div>
