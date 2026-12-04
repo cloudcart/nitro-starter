@@ -236,7 +236,7 @@
       "other": "{count} месеца"
     },
     "credit": {
-      "heading": "Купете на изплащане с {provider}",
+      "provider": "Кредитор",
       "price": "Цена",
       "downPayment": "Първоначална вноска (по избор)",
       "planCount": "Брой вноски",

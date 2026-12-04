@@ -3,7 +3,7 @@ import {Await, Link, useFetcher} from 'react-router';
 import {useTranslation} from '@cloudcart/nitrogen';
 import {AffinityWhyProvider, Image, Money, useAffinityOrder, useAutoLoad} from '@cloudcart/nitrogen-react';
 import type {ProductExtrasQuery} from 'storefrontapi.generated';
-import {CreditCalculator} from '~/components/CreditCalculator';
+import {CreditDrawer} from '~/components/CreditDrawer';
 import {PRODUCT_GRID_CLASSES} from '~/components/ProductGrid';
 import {ProductItem, ProductItemPlaceholder} from '~/components/ProductItem';
 import {SectionHeading} from '~/components/SectionHeading';
@@ -35,25 +35,33 @@ export function useProductExtras(streamed: Extras, handle: string, options: stri
   return streamed !== undefined ? streamed : data?.extras;
 }
 
-/** A quiet panel of the info column with its title: buying in instalments, the store's own shops. */
-function ExtraPanel({title, children}: {title: string; children: ReactNode}) {
+/** A quiet panel of the info column with its title and list, and what follows the list: buying in instalments, the store's own shops. */
+function ExtraPanel({title, children, footer}: {title: string; children: ReactNode; footer?: ReactNode}) {
   return (
     <section className="rounded-card bg-surface px-4 py-3">
       <h2 className="text-subheading">{title}</h2>
       <ul className="mt-1 divide-y divide-border">{children}</ul>
+      {footer}
     </section>
   );
 }
 
 /**
  * Buying on credit or in instalments, with the providers the store works with: the lowest monthly payment for each.
- * A provider opens its calculator (`CreditCalculator`), which buys one piece of the variant with the plan chosen.
+ * A provider opens the side panel on it (`CreditDrawer`), where the buyer picks a provider and a plan and buys one
+ * piece of the variant with it; with more than one provider, a button under them opens it too (T-757).
  * `line` is the page's variant, for the cart until the store's answers: the offers are bought only while they are for
  * it, not for a variant the buyer has just left.
  */
 export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string}}) {
   const {t} = useTranslation();
-  const [opened, setOpened] = useState<string | null>(null);
+  const [opened, setOpened] = useState(false);
+  // The provider the panel shows: the one last opened or chosen there, kept while it closes.
+  const [provider, setProvider] = useState<string | null>(null);
+  const open = (handle: string) => {
+    setProvider(handle);
+    setOpened(true);
+  };
 
   return (
     <Suspense>
@@ -66,7 +74,39 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
           const current = line?.id === variant.id;
 
           return (
-            <ExtraPanel title={t('product.instalments')}>
+            <ExtraPanel
+              title={t('product.instalments')}
+              footer={
+                <>
+                  {offers.length > 1 && (
+                    <Button
+                      variant="secondary"
+                      fullWidth
+                      aria-haspopup="dialog"
+                      disabled={!current}
+                      onClick={() => open(provider ?? offers[0]!.provider.handle)}
+                      className="my-2"
+                    >
+                      {t('product.credit.buy')}
+                    </Button>
+                  )}
+                  {current && (
+                    <CreditDrawer
+                      // Another variant starts from no down payment.
+                      key={variant.id}
+                      open={opened}
+                      onClose={() => setOpened(false)}
+                      offers={offers}
+                      handle={provider ?? offers[0]!.provider.handle}
+                      onHandleChange={setProvider}
+                      variantId={variant.id}
+                      price={variant.price}
+                      line={line}
+                    />
+                  )}
+                </>
+              }
+            >
               {offers.map((offer) => {
                 // sf gives the plans lowest monthly payment first, and never none (B-226).
                 const cheapest = offer.plans[0]!;
@@ -76,7 +116,7 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                       type="button"
                       aria-haspopup="dialog"
                       disabled={!current}
-                      onClick={() => setOpened(offer.provider.handle)}
+                      onClick={() => open(offer.provider.handle)}
                       className="-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-center gap-3 rounded-input px-2 py-2.5 text-left transition-colors hover:bg-background disabled:cursor-default"
                     >
                       {/* Every provider's logo in one box, so the names and amounts line up. */}
@@ -103,18 +143,6 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                       </span>
                       <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
                     </button>
-                    {current && (
-                      <CreditCalculator
-                        // A new variant or provider starts from no down payment.
-                        key={`${variant.id}-${offer.provider.handle}`}
-                        open={opened === offer.provider.handle}
-                        onClose={() => setOpened(null)}
-                        offer={offer}
-                        variantId={variant.id}
-                        price={variant.price}
-                        line={line}
-                      />
-                    )}
                   </li>
                 );
               })}

@@ -236,7 +236,7 @@
       "other": "{count} months"
     },
     "credit": {
-      "heading": "Buy in instalments with {provider}",
+      "provider": "Provider",
       "price": "Price",
       "downPayment": "Down payment (optional)",
       "planCount": "Number of instalments",
