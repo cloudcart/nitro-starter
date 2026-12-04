@@ -51,8 +51,9 @@ export async function action({request, context}: Route.ActionArgs) {
   switch (action) {
     case CartForm.ACTIONS.LinesAdd: {
       // The product page asks for the store's up-sell first (`upSell: 'check'`): when the store has one, nothing is
-      // added and the buyer chooses between the offer and the variant they picked.
-      const added = await cart.addLines(inputs.lines, {upSell: inputs.upSell});
+      // added and the buyer chooses between the offer and the variant they picked. Its credit calculator sends the plan
+      // instead (`creditPlan`, T-756), which the store checks and keeps as the cart's payment.
+      const added = await cart.addLines(inputs.lines, {upSell: inputs.upSell, creditPlan: inputs.creditPlan});
       if ('upSellOffer' in added) return data(added);
       result = added;
       break;

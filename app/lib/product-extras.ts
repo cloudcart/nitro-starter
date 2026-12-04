@@ -22,6 +22,36 @@ export function loadProductExtras({context, request}: Pick<Route.LoaderArgs, 'co
     });
 }
 
+/**
+ * A provider's offer for a variant's price, as the product page shows it and its calculator (`CreditCalculator`) lets
+ * the buyer choose from: each plan's id (what the cart keeps), its instalments and what it costs in all.
+ */
+export const CREDIT_OFFER_FRAGMENT = `#graphql
+  fragment CreditOfferMoney on MoneyV2 {
+    amount
+    currencyCode
+    formatted
+  }
+  fragment CreditOffer on ProductCreditOffer {
+    provider {
+      handle
+      title
+      imageUrl
+    }
+    plans {
+      id
+      months
+      monthlyPayment {
+        ...CreditOfferMoney
+      }
+      totalRepayment {
+        ...CreditOfferMoney
+      }
+      annualPercentageRate
+    }
+  }
+` as const;
+
 const PRODUCT_EXTRAS_QUERY = `#graphql
   query ProductExtras(
     $handle: String!
@@ -30,20 +60,12 @@ const PRODUCT_EXTRAS_QUERY = `#graphql
   ) @inContext(buyer: $buyer) {
     product(handle: $handle) {
       selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {
+        id
+        price {
+          ...CreditOfferMoney
+        }
         creditOffers {
-          provider {
-            handle
-            title
-            imageUrl
-          }
-          plans {
-            months
-            monthlyPayment {
-              amount
-              currencyCode
-              formatted
-            }
-          }
+          ...CreditOffer
         }
       }
       stockByStore {
@@ -56,4 +78,5 @@ const PRODUCT_EXTRAS_QUERY = `#graphql
       }
     }
   }
+  ${CREDIT_OFFER_FRAGMENT}
 ` as const;

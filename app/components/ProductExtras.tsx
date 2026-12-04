@@ -3,10 +3,12 @@ import {Await, Link, useFetcher} from 'react-router';
 import {useTranslation} from '@cloudcart/nitrogen';
 import {AffinityWhyProvider, Image, Money, useAffinityOrder, useAutoLoad} from '@cloudcart/nitrogen-react';
 import type {ProductExtrasQuery} from 'storefrontapi.generated';
+import {CreditCalculator} from '~/components/CreditCalculator';
 import {PRODUCT_GRID_CLASSES} from '~/components/ProductGrid';
 import {ProductItem, ProductItemPlaceholder} from '~/components/ProductItem';
 import {SectionHeading} from '~/components/SectionHeading';
 import {Button} from '~/components/ui/Button';
+import {ChevronRightIcon} from '~/components/ui/icons';
 import {describeProductItem} from '~/lib/affinity';
 import {storePath} from '~/lib/urls';
 import type {clientLoader as productExtrasLoader} from '~/routes/product-extras.$handle';
@@ -43,17 +45,25 @@ function ExtraPanel({title, children}: {title: string; children: ReactNode}) {
   );
 }
 
-/** Buying on credit or in instalments, with the providers the store works with: the lowest monthly payment for each. */
-export function CreditOffers({extras}: {extras: Extras}) {
+/**
+ * Buying on credit or in instalments, with the providers the store works with: the lowest monthly payment for each.
+ * A provider opens its calculator (`CreditCalculator`), which buys one piece of the variant with the plan chosen.
+ * `line` is the page's variant, for the cart until the store's answers: the offers are bought only while they are for
+ * it, not for a variant the buyer has just left.
+ */
+export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string}}) {
   const {t} = useTranslation();
+  const [opened, setOpened] = useState<string | null>(null);
 
   return (
     <Suspense>
       <Await resolve={extras} errorElement={null}>
         {(data) => {
+          const variant = data?.product?.selectedOrFirstAvailableVariant;
           // The API leaves out a provider with no plan for this amount, so every offer has one.
-          const offers = data?.product?.selectedOrFirstAvailableVariant?.creditOffers ?? [];
-          if (!offers.length) return null;
+          const offers = variant?.creditOffers ?? [];
+          if (!variant || !offers.length) return null;
+          const current = line?.id === variant.id;
 
           return (
             <ExtraPanel title={t('product.instalments')}>
@@ -61,29 +71,50 @@ export function CreditOffers({extras}: {extras: Extras}) {
                 // sf gives the plans lowest monthly payment first, and never none (B-226).
                 const cheapest = offer.plans[0]!;
                 return (
-                  <li key={offer.provider.handle} className="flex items-center gap-3 py-2.5">
-                    {/* Every provider's logo in one box, so the names and amounts line up. */}
-                    <span className="flex h-6 w-20 shrink-0 items-center">
-                      {/* 24 px high: from the image CDN at 1×–3× when the merchant uploaded it, else the file as it is. */}
-                      {offer.provider.imageUrl && (
-                        <Image
-                          src={offer.provider.imageUrl}
-                          alt=""
-                          width="auto"
-                          height={24}
-                          className="max-h-full w-auto object-contain"
-                        />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-small text-muted">{offer.provider.title}</span>
-                    <span className="flex shrink-0 flex-col items-end">
-                      <Money data={cheapest.monthlyPayment}>
-                        {(amount) => <span className="font-medium">{t('product.instalmentMonthly', {amount})}</span>}
-                      </Money>
-                      <span className="text-small text-muted">
-                        {t('product.instalmentMonths', {count: cheapest.months})}
+                  <li key={offer.provider.handle}>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      disabled={!current}
+                      onClick={() => setOpened(offer.provider.handle)}
+                      className="-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-center gap-3 rounded-input px-2 py-2.5 text-left transition-colors hover:bg-background disabled:cursor-default"
+                    >
+                      {/* Every provider's logo in one box, so the names and amounts line up. */}
+                      <span className="flex h-6 w-20 shrink-0 items-center">
+                        {/* 24 px high: from the image CDN at 1×–3× when the merchant uploaded it, else the file as it is. */}
+                        {offer.provider.imageUrl && (
+                          <Image
+                            src={offer.provider.imageUrl}
+                            alt=""
+                            width="auto"
+                            height={24}
+                            className="max-h-full w-auto object-contain"
+                          />
+                        )}
                       </span>
-                    </span>
+                      <span className="min-w-0 flex-1 truncate text-small text-muted">{offer.provider.title}</span>
+                      <span className="flex shrink-0 flex-col items-end">
+                        <Money data={cheapest.monthlyPayment}>
+                          {(amount) => <span className="font-medium">{t('product.instalmentMonthly', {amount})}</span>}
+                        </Money>
+                        <span className="text-small text-muted">
+                          {t('product.instalmentMonths', {count: cheapest.months})}
+                        </span>
+                      </span>
+                      <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                    </button>
+                    {current && (
+                      <CreditCalculator
+                        // A new variant or provider starts from no down payment.
+                        key={`${variant.id}-${offer.provider.handle}`}
+                        open={opened === offer.provider.handle}
+                        onClose={() => setOpened(null)}
+                        offer={offer}
+                        variantId={variant.id}
+                        price={variant.price}
+                        line={line}
+                      />
+                    )}
                   </li>
                 );
               })}

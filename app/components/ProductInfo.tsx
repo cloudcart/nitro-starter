@@ -215,7 +215,7 @@ export function ProductInfo({
           />
         ))}
 
-      <CreditOffers extras={extras} />
+      <CreditOffers extras={extras} line={selectedVariant ?? undefined} />
       <StoreAvailability extras={extras} />
       {COMPARE_ENABLED && <CompareButton productId={product.id} />}
       <ProductDetails product={product} />

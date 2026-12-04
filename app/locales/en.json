@@ -235,6 +235,23 @@
       "one": "{count} month",
       "other": "{count} months"
     },
+    "credit": {
+      "heading": "Buy in instalments with {provider}",
+      "price": "Price",
+      "downPayment": "Down payment (optional)",
+      "planCount": "Number of instalments",
+      "planOption": {
+        "one": "{count} instalment of {amount} (APR {rate})",
+        "other": "{count} instalments of {amount} (APR {rate})"
+      },
+      "monthly": "Monthly instalment",
+      "rate": "APR",
+      "total": "Total to pay",
+      "noPlans": "No instalment plan for this amount.",
+      "buy": "Buy in instalments",
+      "next": "You go on to checkout with the plan chosen.",
+      "error": "The product was not added. Try again."
+    },
     "inStores": "Available in our stores",
     "compare": {
       "add": "Compare",
