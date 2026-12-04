@@ -253,7 +253,8 @@
         "one": "× {count} instalment",
         "other": "× {count} instalments"
       },
-      "compare": "Compare instalment plans"
+      "compare": "Compare instalment plans",
+      "zeroInterest": "0% interest"
     },
     "inStores": "Available in our stores",
     "compare": {

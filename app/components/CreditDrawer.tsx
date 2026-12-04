@@ -4,6 +4,7 @@ import {Image, Money, useAddToCart} from '@cloudcart/nitrogen-react';
 import type {CreditOfferFragment, CreditOfferMoneyFragment} from 'storefrontapi.generated';
 import {Dialog} from '~/components/Dialog';
 import {SelectField} from '~/components/FormFields';
+import {Badge} from '~/components/ui/Badge';
 import {Button} from '~/components/ui/Button';
 import {formatPercent} from '~/lib/format';
 import type {action as cartAction} from '~/routes/cart';
@@ -89,13 +90,14 @@ export function CreditDrawer({
                     <span className="size-2.5 scale-0 rounded-full bg-accent transition-transform group-has-checked:scale-100" />
                   </span>
                   <ProviderLogo offer={one} />
-                  <Money data={one.plans[0]!.monthlyPayment}>
-                    {(amount) => (
-                      <span className="ml-auto shrink-0 text-small font-medium">
-                        {t('product.instalmentMonthly', {amount})}
-                      </span>
-                    )}
-                  </Money>
+                  <span className="ml-auto flex shrink-0 items-center gap-2">
+                    <ZeroInterest plan={one.plans[0]!} />
+                    <Money data={one.plans[0]!.monthlyPayment}>
+                      {(amount) => (
+                        <span className="text-small font-medium">{t('product.instalmentMonthly', {amount})}</span>
+                      )}
+                    </Money>
+                  </span>
                 </label>
               ))}
             </fieldset>
@@ -131,6 +133,7 @@ export function CreditDrawer({
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <Money data={plan.monthlyPayment}>{(amount) => <span className="text-h4">{amount}</span>}</Money>
                 <span className="text-muted">{t('product.credit.times', {count: plan.months})}</span>
+                <ZeroInterest plan={plan} className="self-center" />
               </span>
             </p>
             <dl className="flex flex-col gap-2 border-t border-border pt-4 text-small">
@@ -166,6 +169,23 @@ export function CreditDrawer({
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** "0% interest", before a plan's figure when its nominal rate is 0 (`interestRate`; the APR may still have fees). */
+export function ZeroInterest({
+  plan,
+  className = '',
+}: {
+  plan: Pick<Offer['plans'][number], 'interestRate'>;
+  className?: string;
+}) {
+  const {t} = useTranslation();
+  if (plan.interestRate !== 0) return null;
+  return (
+    <Badge variant="success" size="small" className={`shrink-0 ${className}`}>
+      {t('product.credit.zeroInterest')}
+    </Badge>
   );
 }
 

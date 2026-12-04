@@ -3,7 +3,7 @@ import {Await, Link, useFetcher} from 'react-router';
 import {useTranslation} from '@cloudcart/nitrogen';
 import {AffinityWhyProvider, Money, useAffinityOrder, useAutoLoad} from '@cloudcart/nitrogen-react';
 import type {ProductExtrasQuery} from 'storefrontapi.generated';
-import {CreditDrawer, ProviderLogo} from '~/components/CreditDrawer';
+import {CreditDrawer, ProviderLogo, ZeroInterest} from '~/components/CreditDrawer';
 import {PRODUCT_GRID_CLASSES} from '~/components/ProductGrid';
 import {ProductItem, ProductItemPlaceholder} from '~/components/ProductItem';
 import {SectionHeading} from '~/components/SectionHeading';
@@ -95,6 +95,7 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                             <span className="flex h-6 min-w-0 flex-1 items-center">
                               <ProviderLogo offer={offer} height={24} />
                             </span>
+                            <ZeroInterest plan={cheapest} />
                             <span className="shrink-0 text-small">
                               <Money data={cheapest.monthlyPayment}>
                                 {(amount) => (

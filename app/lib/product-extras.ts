@@ -47,6 +47,7 @@ const CREDIT_OFFER_FRAGMENT = `#graphql
       totalRepayment {
         ...CreditOfferMoney
       }
+      interestRate
       annualPercentageRate
     }
   }
