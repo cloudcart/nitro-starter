@@ -1,9 +1,9 @@
 import {type ReactNode, Suspense, useEffect, useId, useRef, useState} from 'react';
 import {Await, Link, useFetcher} from 'react-router';
 import {useTranslation} from '@cloudcart/nitrogen';
-import {AffinityWhyProvider, Image, Money, useAffinityOrder, useAutoLoad} from '@cloudcart/nitrogen-react';
+import {AffinityWhyProvider, Money, useAffinityOrder, useAutoLoad} from '@cloudcart/nitrogen-react';
 import type {ProductExtrasQuery} from 'storefrontapi.generated';
-import {CreditDrawer} from '~/components/CreditDrawer';
+import {CreditDrawer, ProviderLogo} from '~/components/CreditDrawer';
 import {PRODUCT_GRID_CLASSES} from '~/components/ProductGrid';
 import {ProductItem, ProductItemPlaceholder} from '~/components/ProductItem';
 import {SectionHeading} from '~/components/SectionHeading';
@@ -35,21 +35,21 @@ export function useProductExtras(streamed: Extras, handle: string, options: stri
   return streamed !== undefined ? streamed : data?.extras;
 }
 
-/** A quiet panel of the info column with its title and list, and what follows the list: buying in instalments, the store's own shops. */
-function ExtraPanel({title, children, footer}: {title: string; children: ReactNode; footer?: ReactNode}) {
+/** A quiet panel of the info column with its title: the store's own shops. */
+function ExtraPanel({title, children}: {title: string; children: ReactNode}) {
   return (
     <section className="rounded-card bg-surface px-4 py-3">
       <h2 className="text-subheading">{title}</h2>
       <ul className="mt-1 divide-y divide-border">{children}</ul>
-      {footer}
     </section>
   );
 }
 
 /**
- * Buying on credit or in instalments, with the providers the store works with: the lowest monthly payment for each.
- * A provider opens the side panel on it (`CreditDrawer`), where the buyer picks a provider and a plan and buys one
- * piece of the variant with it; with more than one provider, a button under them opens it too (T-757).
+ * Buying on credit or in instalments, under the product's price: each provider the store works with as its logo, with
+ * its lowest monthly payment and its term. A provider opens the side panel on it (`CreditDrawer`), where the buyer
+ * picks a provider and a plan and buys one piece of the variant with it; with more than one provider, a button under
+ * them opens it too. It arrives with the extras, after the product, so it opens by height rather than at once.
  * `line` is the page's variant, for the cart until the store's answers: the offers are bought only while they are for
  * it, not for a variant the buyer has just left.
  */
@@ -74,10 +74,44 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
           const current = line?.id === variant.id;
 
           return (
-            <ExtraPanel
-              title={t('product.instalments')}
-              footer={
-                <>
+            // The column's gap folds in with it: taken back by the margin, given inside the fold.
+            <div className="-mt-6 grid grid-rows-[1fr] transition-[grid-template-rows] duration-200 ease-linear starting:grid-rows-[0fr]">
+              <div className="min-h-0 overflow-hidden">
+                <section className="mt-6 rounded-card border border-border px-4 py-2">
+                  <h2 className="pt-1 text-small font-medium">{t('product.instalments')}</h2>
+                  <ul className="divide-y divide-border">
+                    {offers.map((offer) => {
+                      // sf gives the plans lowest monthly payment first, and never none (B-226).
+                      const cheapest = offer.plans[0]!;
+                      return (
+                        <li key={offer.provider.handle}>
+                          <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            disabled={!current}
+                            onClick={() => open(offer.provider.handle)}
+                            className="-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-center gap-3 rounded-input px-2 py-2 text-left transition-colors hover:bg-surface disabled:cursor-default"
+                          >
+                            <span className="flex h-6 min-w-0 flex-1 items-center">
+                              <ProviderLogo offer={offer} height={24} />
+                            </span>
+                            <span className="shrink-0 text-small">
+                              <Money data={cheapest.monthlyPayment}>
+                                {(amount) => (
+                                  <span className="font-medium">{t('product.instalmentMonthly', {amount})}</span>
+                                )}
+                              </Money>
+                              <span className="text-muted">
+                                {' · '}
+                                {t('product.instalmentMonths', {count: cheapest.months})}
+                              </span>
+                            </span>
+                            <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                   {offers.length > 1 && (
                     <Button
                       variant="secondary"
@@ -90,63 +124,23 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
                       {t('product.credit.buy')}
                     </Button>
                   )}
-                  {current && (
-                    <CreditDrawer
-                      // Another variant starts from no down payment.
-                      key={variant.id}
-                      open={opened}
-                      onClose={() => setOpened(false)}
-                      offers={offers}
-                      handle={provider ?? offers[0]!.provider.handle}
-                      onHandleChange={setProvider}
-                      variantId={variant.id}
-                      price={variant.price}
-                      line={line}
-                    />
-                  )}
-                </>
-              }
-            >
-              {offers.map((offer) => {
-                // sf gives the plans lowest monthly payment first, and never none (B-226).
-                const cheapest = offer.plans[0]!;
-                return (
-                  <li key={offer.provider.handle}>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      disabled={!current}
-                      onClick={() => open(offer.provider.handle)}
-                      className="-mx-2 flex w-[calc(100%+--spacing(4))] cursor-pointer items-center gap-3 rounded-input px-2 py-2.5 text-left transition-colors hover:bg-background disabled:cursor-default"
-                    >
-                      {/* Every provider's logo in one box, so the names and amounts line up. */}
-                      <span className="flex h-6 w-20 shrink-0 items-center">
-                        {/* 24 px high: from the image CDN at 1×–3× when the merchant uploaded it, else the file as it is. */}
-                        {offer.provider.imageUrl && (
-                          <Image
-                            src={offer.provider.imageUrl}
-                            alt=""
-                            width="auto"
-                            height={24}
-                            className="max-h-full w-auto object-contain"
-                          />
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-small text-muted">{offer.provider.title}</span>
-                      <span className="flex shrink-0 flex-col items-end">
-                        <Money data={cheapest.monthlyPayment}>
-                          {(amount) => <span className="font-medium">{t('product.instalmentMonthly', {amount})}</span>}
-                        </Money>
-                        <span className="text-small text-muted">
-                          {t('product.instalmentMonths', {count: cheapest.months})}
-                        </span>
-                      </span>
-                      <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ExtraPanel>
+                </section>
+              </div>
+              {current && (
+                <CreditDrawer
+                  // Another variant starts from the first plan.
+                  key={variant.id}
+                  open={opened}
+                  onClose={() => setOpened(false)}
+                  offers={offers}
+                  handle={provider ?? offers[0]!.provider.handle}
+                  onHandleChange={setProvider}
+                  variantId={variant.id}
+                  price={variant.price}
+                  line={line}
+                />
+              )}
+            </div>
           );
         }}
       </Await>

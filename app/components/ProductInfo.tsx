@@ -143,6 +143,8 @@ export function ProductInfo({
         )}
         {product.freeShipping && <p className="text-small text-success">{t('product.freeShipping')}</p>}
       </div>
+      {/* Under the price, before the form and its stock line (the user, T-758). */}
+      <CreditOffers extras={extras} line={selectedVariant ?? undefined} />
 
       {product.bundle ? (
         <>
@@ -215,7 +217,6 @@ export function ProductInfo({
           />
         ))}
 
-      <CreditOffers extras={extras} line={selectedVariant ?? undefined} />
       <StoreAvailability extras={extras} />
       {COMPARE_ENABLED && <CompareButton productId={product.id} />}
       <ProductDetails product={product} />

@@ -23,10 +23,10 @@ export function loadProductExtras({context, request}: Pick<Route.LoaderArgs, 'co
 }
 
 /**
- * A provider's offer for a variant's price, as the product page shows it and its calculator (`CreditDrawer`) lets
+ * A provider's offer for a variant's price, as the product page shows it and its side panel (`CreditDrawer`) lets
  * the buyer choose from: each plan's id (what the cart keeps), its instalments and what it costs in all.
  */
-export const CREDIT_OFFER_FRAGMENT = `#graphql
+const CREDIT_OFFER_FRAGMENT = `#graphql
   fragment CreditOfferMoney on MoneyV2 {
     amount
     currencyCode
