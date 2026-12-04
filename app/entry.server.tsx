@@ -31,8 +31,8 @@ export default async function handleRequest(
 
   /**
    * Scripts run only with the page's nonce, or from the hosts of the marketing
-   * pixels this store runs (Google, Meta, TikTok; none for a store without
-   * them, B-317), and of the Apple Pay and Google Pay scripts CloudCart Pay's
+   * pixels this store runs (Google, Meta, TikTok, Glami, Skroutz, Retargeting,
+   * theMarketer; none for a store without them, B-317), and of the Apple Pay and Google Pay scripts CloudCart Pay's
    * buttons load, on every page of a store that shows them: a page reached by
    * a client-side navigation keeps the first page's policy (T-619) — and of
    * Google's sign-in prompt, on a store that offers it (T-710). Images,

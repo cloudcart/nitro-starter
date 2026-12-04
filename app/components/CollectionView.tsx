@@ -67,6 +67,8 @@ export function CollectionView({
             handle: collection.handle,
             title: collection.title,
             ancestors: categoryAncestorsOf([collection])[collection.id],
+            url: collectionPath(collection),
+            path: collection.breadcrumb.map(({id, title}) => ({id, title})),
           },
           products: listedProducts(collection.products.nodes),
           filters,

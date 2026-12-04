@@ -41,6 +41,7 @@ import {ProductReviews, splitReviewsSearch} from '~/components/ProductReviews';
 import {RecentlyViewed} from '~/components/RecentlyViewed';
 import {ReviewDisplayProvider, showsRating} from '~/components/ReviewDisplay';
 import {CART_USER_ERROR_FRAGMENT, FORM_USER_ERROR_FRAGMENT} from '~/lib/fragments';
+import {viewedCategory} from '~/lib/analytics';
 import {productPath} from '~/lib/urls';
 import {RouteErrorBoundary} from '~/components/RouteError';
 import {API_ERROR, formFields, integerOf, payloadOf} from '~/lib/action';
@@ -304,6 +305,10 @@ export async function action({request, context}: Route.ActionArgs) {
                 order: {
                   id: order.id,
                   total: order.totalPrice,
+                  // Skroutz counts them apart.
+                  shipping: order.totalShippingPrice,
+                  tax: order.totalTax,
+                  paymentMethod: order.paymentMethod,
                   lines: order.lineItems.nodes.flatMap(({quantity, discountedUnitPrice, variant}) =>
                     variant
                       ? [
@@ -441,6 +446,14 @@ export default function Product() {
                 sku: selectedVariant?.sku,
                 barcode: selectedVariant?.barcode,
                 quantity: 1,
+                // For the marketing vendors that keep the product themselves (Retargeting).
+                url: productPath(product.handle),
+                imageUrl: selectedVariant?.image?.url ?? product.featuredImage?.url,
+                compareAtPrice: selectedVariant?.compareAtPrice?.amount,
+                availableForSale: selectedVariant?.availableForSale,
+                selectedOptions: selectedVariant?.selectedOptions,
+                vendorId: product.vendorDetails?.id,
+                category: viewedCategory(product.collections.nodes[0]),
                 // The visitor's signals for their recommendations: Nitrogen notes the view, with the variant shown
                 // first, and the time on the page (T-674); a variant chosen on the page is not another view.
                 signal: signalProductOf(product, selectedVariant?.selectedOptions, selectedVariant),
@@ -961,6 +974,13 @@ const FAST_ORDER_SUBMIT_MUTATION = `#graphql
           amount
           currencyCode
         }
+        totalShippingPrice {
+          amount
+        }
+        totalTax {
+          amount
+        }
+        paymentMethod
         lineItems(first: 10) {
           nodes {
             quantity
