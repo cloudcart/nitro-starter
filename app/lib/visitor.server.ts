@@ -30,7 +30,12 @@ export function loadVisitorData({context, request}: Pick<Route.LoaderArgs, 'cont
     return [];
   });
 
-  return {cart: cartData, isLoggedIn: customerAccount.isLoggedIn(), subscribeForms};
+  // Answered after the cart: the cart is asked as the signed-in customer, and the API says so when they are not
+  // signed in any more — they signed out at the store's checkout, and this session was never told. Nitrogen forgets
+  // the sign-in at that answer, so the header shows a guest on this very page.
+  const isLoggedIn = cartData.then(() => customerAccount.isLoggedIn());
+
+  return {cart: cartData, isLoggedIn, subscribeForms};
 }
 
 /** A page cached for every visitor: no visitor, so nothing of theirs is asked for — the browser asks (`/visitor`). */
