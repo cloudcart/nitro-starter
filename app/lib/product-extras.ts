@@ -69,7 +69,9 @@ const PRODUCT_EXTRAS_QUERY = `#graphql
           ...CreditOffer
         }
       }
+      # Every store with a stock row; whether each has it now, with no count (T-848).
       stockByStore {
+        available
         store {
           id
           name

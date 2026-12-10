@@ -152,7 +152,7 @@ export function CreditOffers({extras, line}: {extras: Extras; line?: {id: string
   );
 }
 
-/** The store's own shops where the product can be picked up. */
+/** The store's own shops that have the product now: whether each has it, never how many. */
 export function StoreAvailability({extras}: {extras: Extras}) {
   const {t} = useTranslation();
 
@@ -160,7 +160,7 @@ export function StoreAvailability({extras}: {extras: Extras}) {
     <Suspense>
       <Await resolve={extras} errorElement={null}>
         {(data) => {
-          const stores = data?.product?.stockByStore ?? [];
+          const stores = (data?.product?.stockByStore ?? []).filter((stock) => stock.available);
           if (!stores.length) return null;
 
           return (
