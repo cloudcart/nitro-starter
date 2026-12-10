@@ -611,7 +611,6 @@ const PRODUCT_VARIANT_FRAGMENT = `#graphql
     garanLabel {
       ...GaranLabel
     }
-    quantityAvailable
     minimumQuantity
     compareAtPrice {
       ...ProductVariantMoney

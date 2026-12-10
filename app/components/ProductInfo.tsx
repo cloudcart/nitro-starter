@@ -10,7 +10,7 @@ import {CompareButton} from '~/components/CompareButton';
 import {COMPARE_ENABLED} from '~/lib/features';
 import {ProductDetails} from '~/components/ProductDetails';
 import {CreditOffers, type Extras, StoreAvailability} from '~/components/ProductExtras';
-import {ProductForm, usePieceVariants} from '~/components/ProductForm';
+import {ProductForm} from '~/components/ProductForm';
 import {StockStatus} from '~/components/StockStatus';
 import {BackInStockForm, FastOrderForm, ProductInquiryForm} from '~/components/ProductRequestForms';
 import {showsRating} from '~/components/ReviewDisplay';
@@ -60,8 +60,7 @@ export function ProductInfo({
   const [quantity, setQuantity] = useState(1);
   // The variants chosen for the pieces of a quantity tier (T-545, T-547): fast order takes one variant.
   const [pieces, setPieces] = useState<PieceChoice>(NO_PIECES);
-  const pieceVariants = usePieceVariants(product.handle).variants;
-  const pieceIds = tierPieces(product, productOptions, selectedVariant, quantity, pieces, pieceVariants);
+  const pieceIds = tierPieces(product, productOptions, selectedVariant, quantity, pieces);
   const mixedPieces = Boolean(selectedVariant && pieceIds?.some((id) => id !== selectedVariant.id));
   const policiesFor = (form: string): FormPolicyFragment[] =>
     settings.policies.filter((policy) => policy.forms.some((entry) => entry.form === form));
@@ -122,7 +121,7 @@ export function ProductInfo({
       {/* Hidden while empty, so it takes no gap of the column's (B-374). */}
       <div className="flex flex-col gap-2 empty:hidden">
         {/* Where the form offers quantity tiers, their cards carry the prices (the user, T-544). */}
-        {(product.bundle || !tierChoices(product, productOptions, selectedVariant, pieceVariants).length) && (
+        {(product.bundle || !tierChoices(product, selectedVariant).length) && (
           <Price
             price={selectedVariant?.price}
             compareAtPrice={shownCompareAtPrice(selectedVariant?.compareAtPrice, discount)}

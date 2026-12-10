@@ -55,7 +55,6 @@ const TIER_PIECES_QUERY = `#graphql
     id
     title
     availableForSale
-    quantityAvailable
     minimumQuantity
     price {
       ...TierPieceMoney

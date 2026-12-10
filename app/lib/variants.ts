@@ -41,15 +41,12 @@ export function shownCompareAtPrice<T>(
 }
 
 /**
- * A chosen quantity within a variant's own limits: at least the least the store sells of it (`minimumQuantity`), at
- * most what is in stock (`quantityAvailable`, when the store tells it). A quantity chosen for another variant is
- * brought inside them (B-196). The add to cart and the fast order send the same amount (B-209).
+ * A chosen quantity within a variant's own limit: at least the least the store sells of it (`minimumQuantity`); a
+ * quantity chosen for another variant is brought up to it (B-196). No stock maximum: a storefront knows whether a
+ * variant is in stock, not how many there are (T-848) — when an add asks for more, the cart's warning says how many
+ * (`CartLineWarning.quantityAvailable`). The add to cart and the fast order send the same amount (B-209).
  */
-export function quantityWithin(
-  variant: {minimumQuantity?: number | null; quantityAvailable?: number | null} | null | undefined,
-  quantity: number,
-) {
+export function quantityWithin(variant: {minimumQuantity?: number | null} | null | undefined, quantity: number) {
   const minimum = variant?.minimumQuantity ?? 1;
-  const maximum = variant?.quantityAvailable ?? undefined;
-  return {minimum, maximum, amount: Math.max(minimum, maximum === undefined ? quantity : Math.min(quantity, maximum))};
+  return {minimum, amount: Math.max(minimum, quantity)};
 }

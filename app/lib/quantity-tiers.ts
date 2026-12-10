@@ -15,26 +15,22 @@ export type TierChoice = {
 type Variant = ProductFragment['selectedOrFirstAvailableVariant'];
 
 /**
- * What the product form offers of the chosen variant's quantity tiers (T-544): each tier the buyer can buy (not above
- * the most there is, not below the least the variant is sold in) and, when the first starts above one piece and the
- * variant sells from one, one piece at its own price first. While another variant than the one the page loaded is on
- * its way, the loaded one's, which the form shows dimmed (`tiersPending`): the cards stay where they are until the
- * new figures come, and the page does not jump (the user, T-545). Where cards are offered the page shows no price of
- * its own. "The most there is" is `piecesMaximum`'s: with the variant chosen in the cards, every variant's (B-370).
+ * What the product form offers of the chosen variant's quantity tiers (T-544): each tier not below the least the
+ * variant is sold in and, when the first starts above one piece and the variant sells from one, one piece at its own
+ * price first. Every such tier: a storefront knows whether a variant is in stock, not how many there are (T-848); an
+ * add past the stock gets the cart's warning, which says how many. While another variant than the one the page loaded
+ * is on its way, the loaded one's, which the form shows dimmed (`tiersPending`): the cards stay where they are until
+ * the new figures come, and the page does not jump (the user, T-545). Where cards are offered the page shows no price
+ * of its own.
  */
 export function tierChoices(
   product: Pick<ProductFragment, 'selectedOrFirstAvailableVariant'>,
-  options: MappedProductOptions[],
   chosen: Variant,
-  variants: PieceVariant[] | null = null,
 ): TierChoice[] {
   const loaded = product.selectedOrFirstAvailableVariant;
   if (!loaded || !chosen) return [];
   const {minimum} = quantityWithin(chosen, 1);
-  const maximum = piecesMaximum(options, chosen, variants);
-  const tiers = loaded.quantityDiscounts.filter(
-    (tier) => (maximum === undefined || tier.minQuantity <= maximum) && (tier.maxQuantity ?? Infinity) >= minimum,
-  );
+  const tiers = loaded.quantityDiscounts.filter((tier) => (tier.maxQuantity ?? Infinity) >= minimum);
   if (!tiers.length) return [];
   const choices: TierChoice[] = tiers.map((tier) => ({
     min: tier.minQuantity,
@@ -70,69 +66,19 @@ export function choosesInTiers(
   product: Pick<ProductFragment, 'selectedOrFirstAvailableVariant'>,
   options: MappedProductOptions[],
   chosen: Variant,
-  variants: PieceVariant[] | null = null,
 ): boolean {
   return (
     Boolean(chosen?.availableForSale) &&
     options.some((option) => option.optionValues.length > 1) &&
-    tierChoices(product, options, chosen, variants).length > 0
+    tierChoices(product, chosen).length > 0
   );
 }
 
 /**
- * The most pieces the form offers (B-370). With more than one variant to choose from, pieces of several go past one's
- * stock: the stock of every variant for sale — none when one is not tracked, or before the variants are known (the
- * cards then stay, rather than appear when they come). Otherwise the variant's own.
+ * The first `count` pieces: #1 the page's variant, then those set; a piece not set is #1's.
  */
-function piecesMaximum(
-  options: MappedProductOptions[],
-  chosen: Variant,
-  variants: PieceVariant[] | null,
-): number | undefined {
-  if (!options.some((option) => option.optionValues.length > 1)) return quantityWithin(chosen, 1).maximum;
-  if (!variants) return undefined;
-  const forSale = variants.filter((variant) => variant.availableForSale);
-  if (forSale.some((variant) => variant.quantityAvailable == null)) return undefined;
-  return forSale.reduce((sum, variant) => sum + (variant.quantityAvailable ?? 0), 0);
-}
-
-/**
- * The form's quantity and its bounds (B-370): with the variant chosen in the cards, up to `piecesMaximum`; otherwise
- * the page's variant's.
- */
-export function formQuantity(
-  product: Pick<ProductFragment, 'selectedOrFirstAvailableVariant'>,
-  options: MappedProductOptions[],
-  chosen: Variant,
-  quantity: number,
-  variants: PieceVariant[] | null,
-) {
-  if (!chosen || !choosesInTiers(product, options, chosen, variants)) return quantityWithin(chosen, quantity);
-  const maximum = piecesMaximum(options, chosen, variants) ?? null;
-  return quantityWithin({minimumQuantity: chosen.minimumQuantity, quantityAvailable: maximum}, quantity);
-}
-
-/**
- * The first `count` pieces: #1 the page's variant, then those set. A piece not set is #1's while #1 has stock left for
- * it, then the variant the buyer can take closest to #1 (B-370) — known once the variants come.
- */
-export function cardPieces(
-  choice: PieceChoice,
-  first: string,
-  count: number,
-  variants: PieceVariant[] | null = null,
-): string[] {
-  const ids = Array.from({length: count}, (_, index) => (index === 0 ? first : (choice[index - 1] ?? null)));
-  const from = variants?.find((variant) => variant.id === first);
-  const taken = (variantId: string) => ids.filter((id) => id === variantId).length;
-  for (let index = 1; index < count; index++) {
-    if (ids[index] !== null) continue;
-    ids[index] =
-      variants && from && !isFree(from, taken(first))
-        ? (closestVariant(variants, from, (variant) => isFree(variant, taken(variant.id)))?.id ?? first)
-        : first;
-  }
-  return ids as string[];
+export function cardPieces(choice: PieceChoice, first: string, count: number): string[] {
+  return Array.from({length: count}, (_, index) => (index === 0 ? first : (choice[index - 1] ?? first)));
 }
 
 /**
@@ -145,10 +91,9 @@ export function tierPieces(
   chosen: Variant,
   quantity: number,
   choice: PieceChoice,
-  variants: PieceVariant[] | null = null,
 ): string[] | null {
-  if (!chosen || !choosesInTiers(product, options, chosen, variants)) return null;
-  return cardPieces(choice, chosen.id, formQuantity(product, options, chosen, quantity, variants).amount, variants);
+  if (!chosen || !choosesInTiers(product, options, chosen)) return null;
+  return cardPieces(choice, chosen.id, quantityWithin(chosen, quantity).amount);
 }
 
 /** The choice with piece `index` (1 for #2…) set to a variant, the other pieces as they were. */
@@ -235,47 +180,28 @@ export function tiersPending(product: Pick<ProductFragment, 'selectedOrFirstAvai
 type PieceVariant = {
   id: string;
   availableForSale: boolean;
-  quantityAvailable?: number | null;
   selectedOptions: {name: string; value: string}[];
 };
 
-/** Whether the buyer can take one more piece of a variant already in `taken` pieces: for sale, and stock left. */
-function isFree(variant: PieceVariant, taken: number): boolean {
-  return variant.availableForSale && (variant.quantityAvailable == null || taken < variant.quantityAvailable);
-}
-
 const valueOf = (variant: PieceVariant, name: string) => variant.selectedOptions.find((o) => o.name === name)?.value;
-
-/** Of the variants `free` says the buyer can take, the one with the most of `from`'s values (but `ignore`'s); the first on a tie. */
-function closestVariant<V extends PieceVariant>(
-  variants: V[],
-  from: PieceVariant,
-  free: (variant: V) => boolean,
-  ignore?: string,
-): V | undefined {
-  const kept = (variant: PieceVariant) =>
-    from.selectedOptions.filter((o) => o.name !== ignore && valueOf(variant, o.name) === o.value).length;
-  let best: V | undefined;
-  for (const variant of variants) if (free(variant) && (!best || kept(variant) > kept(best))) best = variant;
-  return best;
-}
 
 /**
  * The variant a piece takes when one of its options is set to `value`: of the variants with that value the buyer can
- * take — for sale, and not in as many other pieces (`taken`) as it has in stock — the one that keeps the most of the
- * piece's other choices. None when no such variant has the value.
+ * take (in stock, or to order: `availableForSale`), the one with the most of the piece's other values; the first on a
+ * tie. None when no such variant has the value.
  */
 export function pieceVariant<V extends PieceVariant>(
   variants: V[],
   from: V,
   option: string,
   value: string,
-  taken: (variantId: string) => number,
 ): V | undefined {
-  return closestVariant(
-    variants.filter((variant) => valueOf(variant, option) === value),
-    from,
-    (variant) => variant.id === from.id || isFree(variant, taken(variant.id)),
-    option,
-  );
+  const kept = (variant: PieceVariant) =>
+    from.selectedOptions.filter((o) => o.name !== option && valueOf(variant, o.name) === o.value).length;
+  let best: V | undefined;
+  for (const variant of variants) {
+    if (valueOf(variant, option) !== value || !(variant.id === from.id || variant.availableForSale)) continue;
+    if (!best || kept(variant) > kept(best)) best = variant;
+  }
+  return best;
 }

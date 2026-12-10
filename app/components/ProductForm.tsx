@@ -25,7 +25,6 @@ import {
   cardPieces,
   choosePiece,
   choosesInTiers,
-  formQuantity,
   type PieceChoice,
   piecesByVariant,
   piecesFigures,
@@ -34,7 +33,7 @@ import {
   tierPieces,
   tiersPending,
 } from '~/lib/quantity-tiers';
-import {shownCompareAtPrice} from '~/lib/variants';
+import {quantityWithin, shownCompareAtPrice} from '~/lib/variants';
 import {scrollBehavior} from '~/lib/motion';
 import type {RootLoader} from '~/root';
 import {BELOW_MD} from '~/lib/breakpoints';
@@ -102,9 +101,9 @@ export function ProductForm({
   const missing = missingCustomizations(product.customizations, answers);
   const canBuy = Boolean(selectedVariant?.availableForSale);
   // The product's variants with their tiers, loaded once the cards hold the variant, and the store's money format:
-  // pieces of several go past one's stock (B-370), and a card sums their prices (Q-58).
+  // a card sums the prices of pieces of several (Q-58).
   const {variants, format} = usePieceVariants(product.handle, choosesInTiers(product, productOptions, selectedVariant));
-  const {minimum, maximum, amount} = formQuantity(product, productOptions, selectedVariant, quantity, variants);
+  const {minimum, amount} = quantityWithin(selectedVariant, quantity);
   const line = selectedVariant && {
     merchandiseId: selectedVariant.id,
     quantity: amount,
@@ -114,8 +113,8 @@ export function ProductForm({
     selectedVariant,
   };
   const navigate = useNavigate();
-  const choices = tierChoices(product, productOptions, selectedVariant, variants);
-  const pieceIds = tierPieces(product, productOptions, selectedVariant, quantity, pieces, variants);
+  const choices = tierChoices(product, selectedVariant);
+  const pieceIds = tierPieces(product, productOptions, selectedVariant, quantity, pieces);
   const mixed = Boolean(selectedVariant && pieceIds?.some((id) => id !== selectedVariant.id));
   // One piece is chosen as on a product without tiers, by the option buttons; more pieces in the card (Q-57: B).
   const optionButtons = !pieceIds || pieceIds.length < 2;
@@ -168,7 +167,7 @@ export function ProductForm({
           pieces={
             pieceIds && {
               ids: pieceIds,
-              piecesOf: (min) => cardPieces(pieces, selectedVariant.id, min, variants),
+              piecesOf: (min) => cardPieces(pieces, selectedVariant.id, min),
               options: productOptions,
               current: selectedVariant,
               variants,
@@ -212,7 +211,7 @@ export function ProductForm({
             data-swipe-hidden
             className={`flex items-stretch gap-3 transition-opacity ${bar.shown ? 'max-md:not-has-[input:focus]:invisible' : ''}`}
           >
-            <QuantityStepper value={amount} min={minimum} max={maximum} onChange={onQuantityChange} />
+            <QuantityStepper value={amount} min={minimum} onChange={onQuantityChange} />
             {/* The store's up-sell is asked first; its answer is read below, through the shared fetcher. */}
             <AddToCartButton
               ref={buttonRef}
@@ -266,7 +265,7 @@ export function ProductForm({
           compareAtPrice={shownCompareAtPrice(selectedVariant.compareAtPrice, product.discount)}
           shown={bar.shown}
           inPlace={bar.inPlace}
-          quantity={line ? {value: amount, min: minimum, max: maximum, onChange: onQuantityChange} : null}
+          quantity={line ? {value: amount, min: minimum, onChange: onQuantityChange} : null}
           busy={adding.state === 'submitting'}
           onAdd={() => {
             // With something left to choose, the bar takes the buyer to the form; otherwise it adds.

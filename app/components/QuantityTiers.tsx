@@ -8,15 +8,7 @@ import {chosenTier, pieceVariant, type piecesFigures, type TierChoice} from '~/l
 
 export type PieceVariant = Pick<
   ProductVariantFragment,
-  | 'id'
-  | 'title'
-  | 'availableForSale'
-  | 'quantityAvailable'
-  | 'minimumQuantity'
-  | 'selectedOptions'
-  | 'image'
-  | 'mediaIds'
-  | 'product'
+  'id' | 'title' | 'availableForSale' | 'minimumQuantity' | 'selectedOptions' | 'image' | 'mediaIds' | 'product'
 >;
 type PiecesFigures = NonNullable<ReturnType<typeof piecesFigures>>;
 
@@ -207,9 +199,6 @@ function PieceRows({pieces}: {pieces: TierPieces}) {
       <ol className="flex flex-col" aria-label={t('product.tiers.pieces')}>
         {pieces.ids.map((id, index) => {
           const piece = variantOf(id);
-          // The other pieces of a variant: it is not offered past its stock.
-          const taken = (variantId: string) =>
-            pieces.ids.filter((other, at) => at !== index && other === variantId).length;
           return (
             <li
               // eslint-disable-next-line @eslint-react/no-array-index-key -- the rows are the pieces in order: a row is its place
@@ -235,11 +224,10 @@ function PieceRows({pieces}: {pieces: TierPieces}) {
                       values={option.optionValues.map((optionValue) => ({
                         name: optionValue.name,
                         disabled:
-                          optionValue.name !== value &&
-                          !pieceVariant(known, piece, option.name, optionValue.name, taken),
+                          optionValue.name !== value && !pieceVariant(known, piece, option.name, optionValue.name),
                       }))}
                       onChange={(event) => {
-                        const next = pieceVariant(known, piece, option.name, event.target.value, taken);
+                        const next = pieceVariant(known, piece, option.name, event.target.value);
                         if (next) pieces.onChange(index, next);
                       }}
                     />
