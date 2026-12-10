@@ -64,22 +64,8 @@ export function SubscriptionDetails({
         <ul className="flex flex-col gap-3">
           {subscription.lines.map((line) => (
             <li key={line.id} className="flex items-center gap-3">
-              {line.imageUrl ? (
-                // The line's title is beside it: the picture repeats nothing for a screen reader.
-                <Image
-                  data={{url: line.imageUrl}}
-                  alt=""
-                  aspectRatio="1/1"
-                  width={56}
-                  className="size-14 rounded-card object-contain"
-                />
-              ) : (
-                <span className="size-14 shrink-0 rounded-card bg-surface" />
-              )}
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">{line.title}</span>
-                {line.variantTitle && <span className="text-small text-muted">{line.variantTitle}</span>}
-              </div>
+              <SubscriptionLineThumbnail url={line.imageUrl ?? null} />
+              <SubscriptionLineTitle title={line.title} variantTitle={line.variantTitle ?? null} />
               <span className="text-small whitespace-nowrap text-muted">× {line.quantity}</span>
               <Money data={line.unitPrice} className="font-medium whitespace-nowrap" />
             </li>
@@ -137,6 +123,26 @@ export function SubscriptionDetails({
   );
 }
 
+/** A product's picture in a subscription's list, or an empty square of the same size. */
+export function SubscriptionLineThumbnail({url}: {url: string | null}) {
+  // The product's title is beside it: the picture repeats nothing for a screen reader.
+  return url ? (
+    <Image data={{url}} alt="" aspectRatio="1/1" width={56} className="size-14 rounded-card object-contain" />
+  ) : (
+    <span className="size-14 shrink-0 rounded-card bg-surface" />
+  );
+}
+
+/** A product's title in a subscription's list, with its variant's under it. */
+export function SubscriptionLineTitle({title, variantTitle}: {title: string; variantTitle: string | null}) {
+  return (
+    <div className="flex min-w-0 flex-1 basis-40 flex-col">
+      <span className="font-medium">{title}</span>
+      {variantTitle && <span className="text-small text-muted">{variantTitle}</span>}
+    </div>
+  );
+}
+
 function Fact({label, children}: {label: string; children: ReactNode}) {
   return (
     <div className="flex flex-col gap-1">
@@ -163,6 +169,7 @@ export const SUBSCRIPTION_DETAILS_FRAGMENT = `#graphql
     }
     lines {
       id
+      variantId
       title
       variantTitle
       quantity
@@ -189,6 +196,7 @@ export const SUBSCRIPTION_DETAILS_FRAGMENT = `#graphql
     }
     orderNumber
     allowedActions
+    productsEditableUntil
   }
   ${ADDRESS_CARD_FRAGMENT}
 ` as const;

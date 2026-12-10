@@ -646,7 +646,23 @@
       "rescheduleDate": "New date",
       "cancel": "Cancel the subscription",
       "cancelReason": "Why are you cancelling? (optional)",
-      "done": "Your subscription is updated."
+      "done": "Your subscription is updated.",
+      "products": {
+        "edit": "Change the products",
+        "help": "Changes apply from the next delivery, and the next charge follows the new products.",
+        "until": "You can change them until",
+        "locked": "The products of the next delivery can no longer be changed.",
+        "empty": "Keep at least one product, or cancel the subscription instead.",
+        "remove": "Remove {title}",
+        "save": "Save the products",
+        "reset": "Undo the changes",
+        "add": "Add a product",
+        "searchPlaceholder": "Search the products of your plan",
+        "noResults": "No products found.",
+        "variantOf": "Option of {title}",
+        "addOne": "Add {title}",
+        "addButton": "Add"
+      }
     },
     "wallet": {
       "balance": "Available to spend",

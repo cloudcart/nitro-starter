@@ -4,10 +4,11 @@ import type {CustomerSubscriptionAction} from '@cloudcart/nitrogen/storefront-ap
 import type {Route} from './+types/account.subscriptions.$reference';
 import {metaTranslator, privateMeta} from '~/lib/meta';
 import {missingResource} from '~/lib/missing';
-import {API_ERROR, formFields, payloadOf, useSubmission} from '~/lib/action';
+import {API_ERROR, formFields, integerOf, payloadOf, useSubmission} from '~/lib/action';
 import {CUSTOMER_USER_ERROR_FRAGMENT} from '~/lib/fragments';
 import {Field, FormStatus, TextArea, type FormError} from '~/components/FormFields';
 import {SUBSCRIPTION_DETAILS_FRAGMENT, SubscriptionDetails} from '~/components/SubscriptionDetails';
+import {SubscriptionProductsEditor} from '~/components/SubscriptionProductsEditor';
 import {Button} from '~/components/ui/Button';
 
 export const meta: Route.MetaFunction = ({data, matches}) =>
@@ -66,6 +67,13 @@ export async function action({params, request, context}: Route.ActionArgs) {
           'customerSubscriptionReschedule',
         ),
       );
+    case 'CHANGE_PRODUCTS':
+      return answer(
+        payloadOf(
+          await customerAccount.mutate(LINES_UPDATE_MUTATION, {variables: {id, lines: linesOf(form)}}),
+          'customerSubscriptionLinesUpdate',
+        ),
+      );
     case 'CANCEL':
       return answer(
         payloadOf(
@@ -76,6 +84,18 @@ export async function action({params, request, context}: Route.ActionArgs) {
     default:
       throw new Response('Unknown action', {status: 400});
   }
+}
+
+/**
+ * The product editor's list: a `variantId` and a `quantity` per line, in order. A quantity that is not a whole number
+ * is sent as 0 — the API's "remove" — rather than refusing the whole list as a variable it cannot take (B-202).
+ */
+function linesOf(form: FormData) {
+  const quantities = form.getAll('quantity');
+  return form.getAll('variantId').map((variantId, index) => ({
+    variantId: String(variantId),
+    quantity: integerOf(quantities[index]) ?? 0,
+  }));
 }
 
 export default function Subscription() {
@@ -97,6 +117,7 @@ export default function Subscription() {
           {result?.ok && <FormStatus message={t('account.subscription.done')} />}
           {result && !result.ok && <FormStatus errors={result.errors} fields={[]} />}
           <SubscriptionActions allowed={subscription.allowedActions} />
+          <SubscriptionProductsEditor subscription={subscription} />
         </div>
       }
     />
@@ -201,6 +222,21 @@ const RESUME_MUTATION = `#graphql
 const RESCHEDULE_MUTATION = `#graphql
   mutation CustomerSubscriptionReschedule($customerAccessToken: String!, $id: ID!, $date: Date!) {
     customerSubscriptionReschedule(customerAccessToken: $customerAccessToken, id: $id, date: $date) {
+      customerUserErrors {
+        ...CustomerUserErrorFields
+      }
+    }
+  }
+  ${CUSTOMER_USER_ERROR_FRAGMENT}
+` as const;
+
+const LINES_UPDATE_MUTATION = `#graphql
+  mutation CustomerSubscriptionLinesUpdate(
+    $customerAccessToken: String!
+    $id: ID!
+    $lines: [CustomerSubscriptionLineInput!]!
+  ) {
+    customerSubscriptionLinesUpdate(customerAccessToken: $customerAccessToken, id: $id, lines: $lines) {
       customerUserErrors {
         ...CustomerUserErrorFields
       }
