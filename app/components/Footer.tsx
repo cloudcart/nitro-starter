@@ -1,7 +1,7 @@
 import {Suspense} from 'react';
 import {Await} from 'react-router';
 import {getPrivacyBanner, type SubscribeFormData, useTranslation} from '@cloudcart/nitrogen';
-import {SubscribeForm, type SubscribeFormPart, KeptNavLink} from '@cloudcart/nitrogen-react';
+import {SubscribeForm, type SubscribeFormPart, KeptNavLink, PoweredByNitrogen} from '@cloudcart/nitrogen-react';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
 import {StoreContact} from '~/components/StoreContact';
 import {TextPlaceholder} from '~/components/ui/TextPlaceholder';
@@ -27,8 +27,8 @@ interface FooterProps {
 
 /**
  * The footer: the sign-up (the embedded Marketing Suite form `FOOTER_SUBSCRIBE_FORM_ID` names, with its title and
- * description), the footer menu and the store's contact; then the utility row — the copyright, the policies and
- * the social links.
+ * description), the footer menu and the store's contact; then the utility row — the copyright, the policies, the
+ * social links and the "Powered by CloudCart Nitrogen" link (on Nova the platform adds it when a page lacks it).
  */
 export function Footer({
   footer: footerPromise,
@@ -93,6 +93,10 @@ export function Footer({
             </Await>
           </Suspense>
           <SocialLinks links={socialLinks} />
+          <PoweredByNitrogen
+            language={header.localization.language.isoCode}
+            classNames={{root: '[&_a]:hover:text-foreground'}}
+          />
         </div>
       </div>
     </footer>
